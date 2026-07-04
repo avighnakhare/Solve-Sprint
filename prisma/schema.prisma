@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  passwordHash        String
+  role                String               @default("STUDENT")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  studentProfile      StudentProfile?
+  organizationProfile OrganizationProfile?
+  auditLogs           AuditLog[]
+}
+
+model StudentProfile {
+  id            String       @id @default(cuid())
+  userId        String       @unique
+  firstName     String
+  lastName      String
+  grade         String
+  schoolName    String
+  city          String
+  state         String
+  country       String
+  interests     String       @default("[]")
+  isPublic      Boolean      @default(false)
+  parentConsent Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ledTeams      Team[]       @relation("TeamLead")
+  memberships   TeamMember[]
+}
+
+model OrganizationProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  organizationName   String
+  organizationType   String
+  website            String?
+  contactFirstName   String
+  contactLastName    String
+  city               String
+  state              String
+  country            String
+  description        String
+  status             String             @default("ACTIVE")
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenges         Challenge[]
+}
+
+model Challenge {
+  id                   String            @id @default(cuid())
+  organizationId       String
+  title                String
+  slug                 String            @unique
+  category             String
+  shortSummary         String
+  problemStatement     String
+  background           String
+  goal                 String
+  deliverables         String            @default("[]")
+  minTeamSize          Int               @default(1)
+  maxTeamSize          Int               @default(4)
+  eligibilityNotes     String?
+  registrationOpenAt   DateTime
+  registrationCloseAt  DateTime
+  submissionDeadline   DateTime
+  judgingStartsAt      DateTime
+  winnerAnnouncementAt DateTime
+  prizeDescription     String?
+  prizeCashValue       Int?
+  recognitionDescription String?
+  rubricJson           String
+  status               String            @default("DRAFT")
+  adminReviewNotes     String?
+  isFeatured           Boolean           @default(false)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  organization         OrganizationProfile @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  teams                Team[]
+  submissions          Submission[]
+  awards               Award[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([category])
+}
+
+model Team {
+  id            String       @id @default(cuid())
+  challengeId   String
+  teamName      String
+  leadStudentId String
+  status        String       @default("REGISTERED")
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  challenge     Challenge    @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  leadStudent   StudentProfile @relation("TeamLead", fields: [leadStudentId], references: [id], onDelete: Cascade)
+  members       TeamMember[]
+  submission    Submission?
+  awards        Award[]
+
+  @@unique([challengeId, teamName])
+  @@index([challengeId])
+  @@index([leadStudentId])
+}
+
+model TeamMember {
+  id                  String            @id @default(cuid())
+  teamId              String
+  studentId           String?
+  invitedName         String
+  invitedEmail        String
+  role                String            @default("MEMBER")
+  status              String            @default("PENDING")
+  inviteTokenHash     String?           @unique
+  inviteTokenExpiresAt DateTime?
+  respondedAt         DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  team                Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  student             StudentProfile?   @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([teamId])
+  @@index([studentId])
+  @@index([invitedEmail])
+  @@index([status])
+}
+
+model Submission {
+  id             String           @id @default(cuid())
+  teamId         String           @unique
+  challengeId    String
+  title          String
+  summary        String
+  submissionLink String
+  fileUrl        String?
+  notes          String?
+  status         String           @default("SUBMITTED")
+  submittedAt    DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  team           Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  challenge      Challenge        @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId])
+}
+
+model Award {
+  id           String    @id @default(cuid())
+  challengeId  String
+  teamId       String
+  awardType    String
+  points       Int
+  judgeComment String?
+  createdAt    DateTime  @default(now())
+  challenge    Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  team         Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId])
+  @@index([teamId])
+}
+
+model WaitlistSignup {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  grade     String?
+  school    String?
+  interests String?
+  createdAt DateTime @default(now())
+}
+
+model OrganizationLead {
+  id               String   @id @default(cuid())
+  organizationName String
+  organizationType String?
+  contactName      String
+  email            String
+  challengeIdea    String?
+  createdAt        DateTime @default(now())
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String?
+  action       String
+  entityType   String
+  entityId     String?
+  metadataJson String?
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([entityType, entityId])
+}
