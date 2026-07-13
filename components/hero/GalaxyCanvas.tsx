@@ -13,53 +13,75 @@ interface GalaxyCanvasProps {
   reducedMotion: boolean;
 }
 
-// Inner component to safely access @react-three/fiber hooks (like useFrame)
 function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanvasProps) {
-  const [coreTexture, setCoreTexture] = useState<THREE.Texture | null>(null);
+  const galaxyGroupRef = useRef<THREE.Group>(null);
+  const [textures, setTextures] = useState<{ [key: string]: THREE.Texture | null }>({});
 
   useEffect(() => {
-    // Generate a bright glowing core halo texture dynamically
+    // Generate radial gradient canvas textures dynamically on the client side
     if (typeof window === "undefined") return;
-    const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
 
-    const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, "rgba(255, 255, 255, 1.0)");
-    grad.addColorStop(0.2, "rgba(253, 202, 116, 0.85)"); // Warm peach core glow
-    grad.addColorStop(0.55, "rgba(56, 189, 248, 0.25)"); // Sky blue outer glow
-    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    const createGradTexture = (color: string) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
 
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 128, 128);
+      const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
-    const tex = new THREE.CanvasTexture(canvas);
-    setCoreTexture(tex);
-    return () => tex.dispose();
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    };
+
+    const texturesToDispose = {
+      coreWhite: createGradTexture("rgba(255, 255, 255, 1.0)"),
+      corePeach: createGradTexture("rgba(253, 202, 116, 0.9)"), // Warm Core Glow
+      cyanGas: createGradTexture("rgba(56, 189, 248, 0.22)"), // Sky Blue
+      peachGas: createGradTexture("rgba(254, 215, 170, 0.20)"), // Peach Gas
+      lavenderGas: createGradTexture("rgba(221, 214, 254, 0.22)") // Lavender Gas
+    };
+
+    setTextures(texturesToDispose);
+
+    // Cleanup textures on unmount
+    return () => {
+      Object.values(texturesToDispose).forEach((t) => t?.dispose());
+    };
   }, []);
 
-  useFrame((state) => {
-    // 1. Move camera closer to core [0, 0, -10] as scroll progress increases
+  useFrame((state, delta) => {
+    // 1. Zoom camera Z position closer to the core [0, 0, -10] as scroll progress increases
     const targetZ = 7 - scrollProgress * 16.5;
-    state.camera.position.z += (targetZ - state.camera.position.z) * 0.05;
+    state.camera.position.z += (targetZ - state.camera.position.z) * 0.055;
     
     // 2. Camera sway path creating a 3D parallax offset angle
     let targetX = 0;
     let targetY = 0;
     
     if (scrollProgress > 0.05 && scrollProgress < 0.95) {
-      const normProgress = (scrollProgress - 0.05) / 0.9;
-      targetX = Math.sin(normProgress * Math.PI) * 1.6;
-      targetY = Math.sin(normProgress * Math.PI) * 0.28;
+      const normProgress = (scrollProgress - 0.05) / 0.9; // normalized 0 to 1
+      targetX = Math.sin(normProgress * Math.PI) * 1.5;
+      targetY = Math.sin(normProgress * Math.PI) * 0.25;
     }
     
-    state.camera.position.x += (targetX - state.camera.position.x) * 0.05;
-    state.camera.position.y += (targetY - state.camera.position.y) * 0.05;
+    state.camera.position.x += (targetX - state.camera.position.x) * 0.055;
+    state.camera.position.y += (targetY - state.camera.position.y) * 0.055;
     
     // 3. Keep camera lookAt strictly focused on the core [0, 0, -10]
     state.camera.lookAt(0, 0, -10);
+
+    // 4. Spin the entire tilted galaxy group (including stars, core glow, and gas planes)
+    if (galaxyGroupRef.current && !reducedMotion) {
+      const rotationSpeed = 0.05 + scrollProgress * 0.12;
+      galaxyGroupRef.current.rotation.z += delta * rotationSpeed;
+    }
   });
 
   return (
@@ -67,18 +89,21 @@ function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanv
       <ambientLight intensity={0.5} />
       <directionalLight position={[4, 10, 5]} intensity={1.5} />
       
-      {/* Tilted Spiral Galaxy group (tilted exactly like the reference image) */}
-      <group rotation={[-0.95, 0.38, 0.1]} position={[0, 0, -10]}>
-        
-        {/* Spinning spiral branches */}
+      {/* Tilted Galaxy Group (spins dynamically on local Z axis) */}
+      <group 
+        ref={galaxyGroupRef}
+        rotation={[-0.95, 0.38, 0.1]} 
+        position={[0, 0, -10]}
+      >
+        {/* Math-driven spinning spiral branches */}
         <SpiralGalaxy scrollProgress={scrollProgress} isMobile={isMobile} reducedMotion={reducedMotion} />
         
-        {/* Bright white-peach central galactic core plane */}
-        {coreTexture && (
-          <mesh position={[0, 0, 0.02]} scale={[3.4, 3.4, 1]}>
+        {/* Glowing white core */}
+        {textures.coreWhite && (
+          <mesh position={[0, 0, 0.03]} scale={[1.8, 1.8, 1]}>
             <planeGeometry args={[1, 1]} />
             <meshBasicMaterial
-              map={coreTexture}
+              map={textures.coreWhite}
               transparent={true}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
@@ -86,15 +111,68 @@ function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanv
             />
           </mesh>
         )}
+
+        {/* Peach-yellow core halo */}
+        {textures.corePeach && (
+          <mesh position={[0, 0, 0.02]} scale={[4.0, 4.0, 1]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial
+              map={textures.corePeach}
+              transparent={true}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
+
+        {/* Volumetric-looking tilted gas clouds rotating with the arms */}
+        {textures.cyanGas && (
+          <mesh position={[-1.2, 0.6, -0.05]} scale={[6.5, 6.5, 1]} rotation={[0, 0, 0.4]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial
+              map={textures.cyanGas}
+              transparent={true}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
+        {textures.peachGas && (
+          <mesh position={[1.4, -0.9, -0.05]} scale={[7.5, 7.5, 1]} rotation={[0, 0, -0.6]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial
+              map={textures.peachGas}
+              transparent={true}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
+        {textures.lavenderGas && (
+          <mesh position={[-0.8, -1.4, -0.05]} scale={[7.0, 7.0, 1]} rotation={[0, 0, 1.0]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial
+              map={textures.lavenderGas}
+              transparent={true}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
+
       </group>
       
       {/* Upright glowing SolveSprint Trophy standing firm at the galactic core */}
       <SolveSprintTrophy scrollProgress={scrollProgress} reducedMotion={reducedMotion} />
       
-      {/* Procedural gradient nebulae */}
+      {/* Background nebulae clouds for secondary depth */}
       <NebulaClouds />
       
-      {/* Fog to handle clipping smoothly */}
+      {/* Fog to handle camera horizon clipping smoothly */}
       <fog attach="fog" args={["#030712", 6, 22]} />
     </>
   );

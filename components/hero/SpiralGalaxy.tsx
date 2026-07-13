@@ -68,17 +68,11 @@ export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }
     return [pos, cols];
   }, [count]);
   
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (!pointsRef.current) return;
     
-    // Constant rotation of the galaxy
-    if (!reducedMotion) {
-      // Rotation accelerates slightly on scroll
-      const rotationSpeed = 0.04 + scrollProgress * 0.10;
-      pointsRef.current.rotation.z += delta * rotationSpeed;
-    }
-    
-    // Subtle cosmic breathing scale pulse
+    // Rotation is handled in the parent tilted group in GalaxyCanvas.tsx to keep gas, core, and stars in perfect sync.
+    // Subtle cosmic breathing scale pulse:
     const scale = 1.0 + Math.sin(state.clock.getElapsedTime() * 0.4) * 0.015;
     pointsRef.current.scale.set(scale, scale, scale);
   });
