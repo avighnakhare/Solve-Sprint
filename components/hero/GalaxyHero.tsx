@@ -67,7 +67,7 @@ export default function GalaxyHero() {
   return (
     <div 
       ref={containerRef} 
-      className="relative w-full bg-[#030712] overflow-hidden"
+      className="relative w-full bg-[#030712]"
     >
       {/* 1. Sticky background canvas/fallback (stays locked in viewport behind text) */}
       <div className="sticky top-0 left-0 w-full h-screen overflow-hidden z-[1] pointer-events-none">

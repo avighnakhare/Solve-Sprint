@@ -54,21 +54,22 @@ export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }
     for (let i = 0; i < count; i++) {
       // 1. Math-driven spiral distribution
       // Dense center concentration using exponent power on random
-      const r = Math.pow(Math.random(), 1.5) * 8.5 + 0.15;
+            const r = Math.pow(Math.random(), 1.4) * 8.5 + 0.2;
       const branchAngle = ((i % branches) * Math.PI * 2) / branches;
-      const spinAngle = r * spin;
+      const spinAngle = Math.log(r) * 2.2; // Logarithmic spiral curving
+      const theta = branchAngle + spinAngle;
       
-      // Tight radial arm spreading to ensure the spiral shapes stay highly defined
-      const spread = 0.08 * (r + 0.4);
+      // Wider radial dispersion to form soft, volumetric, realistic spiral arms
+      const spread = 0.38 * (r + 0.6);
       const thetaOffset = Math.random() * Math.PI * 2;
-      const spreadDist = Math.random() * spread;
+      const spreadDist = Math.pow(Math.random(), 1.8) * spread; // Concentrated in arm core
       
       const randomX = Math.sin(thetaOffset) * spreadDist;
       const randomY = Math.cos(thetaOffset) * spreadDist;
-      const randomZ = (Math.random() - 0.5) * spread * 0.12; // Flat disk depth
+      const randomZ = (Math.random() - 0.5) * spread * 0.16; // Flat disk depth
       
-      const x = Math.cos(branchAngle + spinAngle) * r + randomX;
-      const y = Math.sin(branchAngle + spinAngle) * r + randomY;
+      const x = Math.cos(theta) * r + randomX;
+      const y = Math.sin(theta) * r + randomY;
       const z = randomZ;
       
       pos[i * 3] = x;
