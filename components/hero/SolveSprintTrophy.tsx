@@ -52,14 +52,18 @@ export default function SolveSprintTrophy({ scrollProgress, reducedMotion }: Sol
       if (scrollProgress > 0.35 && scrollProgress < 0.85) {
         // Bell curve intensity matching the scroll view
         const factor = Math.sin(((scrollProgress - 0.35) / 0.5) * Math.PI);
-        targetIntensity = factor * 4.5;
+        targetIntensity = factor * 8.0; // Boosted core glow intensity
       }
       lightRef.current.intensity = targetIntensity;
     }
   });
 
   return (
-    <group ref={trophyGroupRef} position={[0, 0, -10]}>
+    <group 
+      ref={trophyGroupRef} 
+      position={[0, 0, -10]}
+      scale={[1.6, 1.6, 1.6]} // Enlarged SolveSprint Trophy Group
+    >
       
       {/* 1. Pedestal Base */}
       <mesh position={[0, -0.9, 0]} material={baseMaterial}>

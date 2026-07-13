@@ -13,6 +13,7 @@ interface GalaxyCanvasProps {
   reducedMotion: boolean;
 }
 
+// Inner component to safely access @react-three/fiber hooks (like useFrame)
 function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanvasProps) {
   const galaxyGroupRef = useRef<THREE.Group>(null);
   const [textures, setTextures] = useState<{ [key: string]: THREE.Texture | null }>({});
@@ -42,10 +43,10 @@ function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanv
 
     const texturesToDispose = {
       coreWhite: createGradTexture("rgba(255, 255, 255, 1.0)"),
-      corePeach: createGradTexture("rgba(253, 202, 116, 0.9)"), // Warm Core Glow
-      cyanGas: createGradTexture("rgba(56, 189, 248, 0.22)"), // Sky Blue
-      peachGas: createGradTexture("rgba(254, 215, 170, 0.20)"), // Peach Gas
-      lavenderGas: createGradTexture("rgba(221, 214, 254, 0.22)") // Lavender Gas
+      corePeach: createGradTexture("rgba(253, 202, 116, 0.95)"), // Highly visible warm core
+      cyanGas: createGradTexture("rgba(6, 182, 212, 0.65)"), // Striking Neon Cyan/Blue
+      peachGas: createGradTexture("rgba(254, 215, 170, 0.58)"), // Warm Peach Dust
+      lavenderGas: createGradTexture("rgba(217, 70, 239, 0.65)") // Striking Magenta/Lavender
     };
 
     setTextures(texturesToDispose);
@@ -58,7 +59,8 @@ function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanv
 
   useFrame((state, delta) => {
     // 1. Zoom camera Z position closer to the core [0, 0, -10] as scroll progress increases
-    const targetZ = 7 - scrollProgress * 16.5;
+    // Z starts closer at 5 (instead of 7) to make the galaxy look much larger on screen load
+    const targetZ = 5 - scrollProgress * 13.2;
     state.camera.position.z += (targetZ - state.camera.position.z) * 0.055;
     
     // 2. Camera sway path creating a 3D parallax offset angle
@@ -89,11 +91,12 @@ function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanv
       <ambientLight intensity={0.5} />
       <directionalLight position={[4, 10, 5]} intensity={1.5} />
       
-      {/* Tilted Galaxy Group (spins dynamically on local Z axis) */}
+      {/* Tilted Galaxy Group (spins dynamically on local Z axis, scaled up to 2.6) */}
       <group 
         ref={galaxyGroupRef}
         rotation={[-0.95, 0.38, 0.1]} 
         position={[0, 0, -10]}
+        scale={[2.6, 2.6, 2.6]}
       >
         {/* Math-driven spinning spiral branches */}
         <SpiralGalaxy scrollProgress={scrollProgress} isMobile={isMobile} reducedMotion={reducedMotion} />
@@ -126,7 +129,7 @@ function SceneController({ scrollProgress, isMobile, reducedMotion }: GalaxyCanv
           </mesh>
         )}
 
-        {/* Volumetric-looking tilted gas clouds rotating with the arms */}
+        {/* Volumetric-looking tilted gas clouds rotating with the arms (high opacity striking colors) */}
         {textures.cyanGas && (
           <mesh position={[-1.2, 0.6, -0.05]} scale={[6.5, 6.5, 1]} rotation={[0, 0, 0.4]}>
             <planeGeometry args={[1, 1]} />

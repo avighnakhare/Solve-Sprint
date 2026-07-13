@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useEffect, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -12,6 +12,34 @@ interface SpiralGalaxyProps {
 
 export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }: SpiralGalaxyProps) {
   const pointsRef = useRef<THREE.Points>(null);
+  const [starTexture, setStarTexture] = useState<THREE.Texture | null>(null);
+
+  // Load a round star texture dynamically on the client side
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 32;
+    canvas.height = 32;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Soft glowing circle gradient
+    const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, "rgba(255, 255, 255, 1.0)");
+    grad.addColorStop(0.22, "rgba(255, 255, 255, 0.85)");
+    grad.addColorStop(0.55, "rgba(255, 255, 255, 0.18)");
+    grad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(16, 16, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(canvas);
+    setStarTexture(tex);
+
+    return () => tex.dispose();
+  }, []);
   
   // High point count for a rich galactic density
   const count = isMobile ? 1200 : 3500;
@@ -50,8 +78,8 @@ export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }
       // 2. Color interpolation (Golden Peach core to Sky Blue arms to Lavender edges)
       const mixedColor = new THREE.Color();
       const colorCore = new THREE.Color("#fdba74"); // Warm Peach
-      const colorOuter = new THREE.Color("#38bdf8"); // Cosmic Sky Blue
-      const colorPeriphery = new THREE.Color("#ddd6fe"); // Lavender outer limits
+      const colorOuter = new THREE.Color("#2563eb"); // Striking Royal Blue
+      const colorPeriphery = new THREE.Color("#d946ef"); // Neon Purple/Magenta edges
       
       const ratio = r / 8.5;
       if (ratio < 0.35) {
@@ -90,11 +118,13 @@ export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }
         />
       </bufferGeometry>
       <pointsMaterial
-        size={isMobile ? 0.055 : 0.038}
+        size={isMobile ? 0.08 : 0.14} // Enlarge the star size significantly
         sizeAttenuation={true}
         vertexColors={true}
         transparent={true}
-        opacity={0.92}
+        opacity={0.95}
+        map={starTexture || undefined}
+        alphaTest={0.01}
         blending={THREE.AdditiveBlending}
         depthWrite={false}
       />
