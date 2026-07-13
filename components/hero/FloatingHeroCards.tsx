@@ -1,52 +1,28 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, Building2, UsersRound, ClipboardCheck } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 
-interface FloatingHeroCardsProps {
-  containerRef: React.RefObject<HTMLDivElement>;
-}
-
-export default function FloatingHeroCards({ containerRef }: FloatingHeroCardsProps) {
-  // Track scroll position of the 300vh hero wrapper
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
-
-  // Scroll mapping for Section 1 (0% to 22% scroll)
-  const opacity1 = useTransform(scrollYProgress, [0, 0.20, 0.25], [1, 1, 0]);
-  const y1 = useTransform(scrollYProgress, [0, 0.20, 0.25], [0, 0, -50]);
-  const pointerEvents1 = useTransform(scrollYProgress, (v) => v < 0.22 ? "auto" : "none");
-
-  // Scroll mapping for Section 2 (28% to 55% scroll)
-  const opacity2 = useTransform(scrollYProgress, [0.24, 0.29, 0.50, 0.55], [0, 1, 1, 0]);
-  const y2 = useTransform(scrollYProgress, [0.24, 0.29, 0.50, 0.55], [50, 0, 0, -50]);
-  const pointerEvents2 = useTransform(scrollYProgress, (v) => (v >= 0.25 && v < 0.53) ? "auto" : "none");
-
-  // Scroll mapping for Section 3 (58% to 85% scroll)
-  const opacity3 = useTransform(scrollYProgress, [0.54, 0.59, 0.82, 0.87], [0, 1, 1, 0]);
-  const y3 = useTransform(scrollYProgress, [0.54, 0.59, 0.82, 0.87], [50, 0, 0, -50]);
-  const pointerEvents3 = useTransform(scrollYProgress, (v) => (v >= 0.55 && v < 0.85) ? "auto" : "none");
-
-  // Scroll mapping for Section 4 (88% to 100% scroll)
-  const opacity4 = useTransform(scrollYProgress, [0.86, 0.92, 1.0], [0, 1, 1]);
-  const y4 = useTransform(scrollYProgress, [0.86, 0.92, 1.0], [40, 0, 0]);
-  const pointerEvents4 = useTransform(scrollYProgress, (v) => v >= 0.86 ? "auto" : "none");
+export default function FloatingHeroCards() {
+  const cardAnimation = {
+    initial: { opacity: 0, y: 45 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: false, margin: "-100px" },
+    transition: { duration: 0.7, ease: "easeOut" as const }
+  };
 
   return (
-    <div className="absolute inset-0 w-full h-full pointer-events-none select-none">
+    <div className="relative w-full z-10 text-white select-none pointer-events-auto">
       
-      {/* SECTION 1: HERO COVERSHEET */}
-      <motion.section 
-        style={{ opacity: opacity1, y: y1, pointerEvents: pointerEvents1 }}
-        className="absolute inset-0 w-full h-screen flex items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10"
-      >
-        <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] w-full items-center">
-          
-          {/* Hero Copy Panel */}
-          <div className="flex flex-col justify-center text-left bg-slate-950/70 p-6 sm:p-8 rounded-[2.5rem] border border-white/10 backdrop-blur-xl shadow-premium">
+      {/* SECTION 1: HERO SCENE */}
+      <section className="min-h-screen flex items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-20">
+        <motion.div 
+          {...cardAnimation}
+          className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] w-full items-center"
+        >
+          {/* Hero Content Panel */}
+          <div className="flex flex-col justify-center text-left bg-slate-950/75 p-6 sm:p-10 rounded-[2.5rem] border border-white/10 backdrop-blur-xl shadow-premium">
             <span className="inline-flex items-center rounded-full border border-sky-400/25 bg-sky-950/50 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-200 w-fit">
               High-school innovation league
             </span>
@@ -70,9 +46,9 @@ export default function FloatingHeroCards({ containerRef }: FloatingHeroCardsPro
             </div>
           </div>
 
-          {/* Right Floating Life Cycle Card */}
-          <div className="hidden lg:flex items-center justify-center">
-            <div className="rounded-[2.5rem] border border-white/10 bg-slate-950/75 p-6 shadow-premium backdrop-blur-xl w-full max-w-sm">
+          {/* Right Floating Lifecycle Card */}
+          <div className="flex items-center justify-center w-full">
+            <div className="rounded-[2.5rem] border border-white/10 bg-slate-950/85 p-6 shadow-premium backdrop-blur-xl w-full max-w-md">
               <div className="flex items-start justify-between gap-4 border-b border-white/5 pb-4">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-sky-400">Sprint Lifecycle</p>
@@ -98,16 +74,15 @@ export default function FloatingHeroCards({ containerRef }: FloatingHeroCardsPro
               </div>
             </div>
           </div>
+        </motion.div>
+      </section>
 
-        </div>
-      </motion.section>
-
-      {/* SECTION 2: TIMELINE FLOW CARD */}
-      <motion.section 
-        style={{ opacity: opacity2, y: y2, pointerEvents: pointerEvents2 }}
-        className="absolute inset-0 w-full h-screen flex flex-col justify-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10"
-      >
-        <div className="bg-slate-950/75 border border-white/10 backdrop-blur-xl rounded-[3rem] p-6 sm:p-10 shadow-premium max-w-5xl mx-auto w-full">
+      {/* SECTION 2: TIMELINE FLOW STEPS */}
+      <section className="min-h-screen flex items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-20">
+        <motion.div 
+          {...cardAnimation}
+          className="bg-slate-950/80 border border-white/10 backdrop-blur-xl rounded-[3rem] p-6 sm:p-10 shadow-premium max-w-5xl mx-auto w-full"
+        >
           <div className="text-center max-w-3xl mx-auto mb-8">
             <span className="text-xs font-extrabold uppercase tracking-wider text-orange">Our Process</span>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -133,16 +108,15 @@ export default function FloatingHeroCards({ containerRef }: FloatingHeroCardsPro
               </div>
             ))}
           </div>
-        </div>
-      </motion.section>
+        </motion.div>
+      </section>
 
       {/* SECTION 3: PRODUCT CONCEPT UI PREVIEW */}
-      <motion.section 
-        style={{ opacity: opacity3, y: y3, pointerEvents: pointerEvents3 }}
-        className="absolute inset-0 w-full h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto z-10"
-      >
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] w-full items-center bg-slate-950/75 border border-white/10 backdrop-blur-xl rounded-[3rem] p-6 sm:p-10 shadow-premium max-w-5xl">
-          
+      <section className="min-h-screen flex items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-20">
+        <motion.div 
+          {...cardAnimation}
+          className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] w-full items-center bg-slate-950/80 border border-white/10 backdrop-blur-xl rounded-[3rem] p-6 sm:p-10 shadow-premium max-w-5xl mx-auto"
+        >
           <div className="text-left flex flex-col justify-center">
             <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400">Structured Brief</span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -176,16 +150,15 @@ export default function FloatingHeroCards({ containerRef }: FloatingHeroCardsPro
               </div>
             </div>
           </div>
-
-        </div>
-      </motion.section>
+        </motion.div>
+      </section>
 
       {/* SECTION 4: TRANSITION OUT PANEL */}
-      <motion.section 
-        style={{ opacity: opacity4, y: y4, pointerEvents: pointerEvents4 }}
-        className="absolute inset-0 w-full h-screen flex items-center justify-center text-center px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto z-10"
-      >
-        <div className="bg-slate-950/70 border border-white/10 backdrop-blur-xl rounded-[3rem] p-8 sm:p-12 shadow-premium max-w-3xl">
+      <section className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-20">
+        <motion.div 
+          {...cardAnimation}
+          className="bg-slate-950/80 border border-white/10 backdrop-blur-xl rounded-[3rem] p-8 sm:p-12 shadow-premium max-w-3xl text-center"
+        >
           <span className="text-xs font-extrabold uppercase tracking-wider text-orange">Launch Pad</span>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-6xl leading-none">
             Start small. Build proof.<br />Compete again.
@@ -193,8 +166,8 @@ export default function FloatingHeroCards({ containerRef }: FloatingHeroCardsPro
           <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-lg mx-auto">
             Ready to participate or sponsor? Discover open high-school opportunities on SolveSprint.
           </p>
-        </div>
-      </motion.section>
+        </motion.div>
+      </section>
 
     </div>
   );

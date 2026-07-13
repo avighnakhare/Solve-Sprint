@@ -39,7 +39,7 @@ export default function GalaxyHero() {
     };
     motionQuery.addEventListener("change", handleMotionChange);
 
-    // 4. Track scroll progress dynamically without causing layout thrashing
+    // 4. Track scroll progress dynamically across the hero's vertical height
     const handleScroll = () => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
@@ -61,53 +61,52 @@ export default function GalaxyHero() {
     };
   }, []);
 
-  // Calculate opacity for the white/cream transition screen (fades in at 85% scroll)
-  const transitionOpacity = scrollProgress > 0.82 ? (scrollProgress - 0.82) / 0.18 : 0;
+  // Fade in the light peach shield (fades in during the final 15% of the scroll journey)
+  const transitionOpacity = scrollProgress > 0.85 ? (scrollProgress - 0.85) / 0.15 : 0;
 
   return (
     <div 
       ref={containerRef} 
-      className="relative w-full bg-[#030712]" 
-      style={{ height: "300vh" }}
+      className="relative w-full bg-[#030712] overflow-hidden"
     >
-      {/* Sticky 3D scene & Text overlay wrapper */}
-      <div className="sticky top-0 left-0 w-full h-screen overflow-hidden">
+      {/* 1. Sticky background canvas (stays locked in viewport behind text) */}
+      <div className="sticky top-0 left-0 w-full h-screen overflow-hidden z-[1] pointer-events-none">
         
         {webglSupported ? (
-          /* Render R3F 3D Canvas */
           <GalaxyCanvas 
             scrollProgress={scrollProgress} 
             isMobile={isMobile} 
             reducedMotion={reducedMotion} 
           />
         ) : (
-          /* Render CSS-Only Fallback Background */
           <CssSpaceFallback />
         )}
 
-        {/* Dynamic transition screen that blends space black to warm website cream */}
+        {/* Transitional screen that fades space black into the warm cream of the next section */}
         <div 
           className="absolute inset-0 bg-[#fff7ed] pointer-events-none transition-opacity duration-75"
           style={{ opacity: transitionOpacity, zIndex: 8 }}
         />
-
-        {/* Scroll-Linked Cards & Text Overlays */}
-        <FloatingHeroCards containerRef={containerRef} />
-        
       </div>
+
+      {/* 2. Natural-scrolling HTML Text Overlay sits on top of the sticky canvas */}
+      {/* Negative margin pulls content up to align perfectly over the viewport canvas */}
+      <div className="relative z-10 w-full mt-[-100vh]">
+        <FloatingHeroCards />
+      </div>
+
     </div>
   );
 }
 
-// Minimalist, high-performance CSS Fallback for systems without WebGL
+// High-performance CSS Fallback for systems without WebGL support
 function CssSpaceFallback() {
   return (
     <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-[#030712] via-[#07111f] to-[#0f172a] overflow-hidden">
-      {/* Neon/Gradient glow blobs */}
-      <div className="absolute top-[20%] left-[25%] w-[45vw] h-[45vw] rounded-full bg-sky-500/10 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[20%] w-[35vw] h-[35vw] rounded-full bg-orange/5 blur-[100px] pointer-events-none" />
-      <div className="absolute top-[60%] left-[10%] w-[30vw] h-[30vw] rounded-full bg-lavender/5 blur-[90px] pointer-events-none" />
-
+      <div className="absolute top-[20%] left-[25%] w-[50vw] h-[50vw] rounded-full bg-sky-500/10 blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-[20%] right-[20%] w-[40vw] h-[40vw] rounded-full bg-orange/5 blur-[110px] pointer-events-none" />
+      <div className="absolute top-[60%] left-[10%] w-[35vw] h-[35vw] rounded-full bg-lavender/5 blur-[100px] pointer-events-none" />
+      
       {/* Grid of CSS Star Dots */}
       <div 
         className="absolute inset-0 opacity-40 pointer-events-none"

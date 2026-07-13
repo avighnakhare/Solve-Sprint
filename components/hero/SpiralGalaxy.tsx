@@ -13,47 +13,51 @@ interface SpiralGalaxyProps {
 export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }: SpiralGalaxyProps) {
   const pointsRef = useRef<THREE.Points>(null);
   
-  const count = isMobile ? 800 : 2000;
+  // High point count for a rich galactic density
+  const count = isMobile ? 1200 : 3500;
   
   const [positions, colors] = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const cols = new Float32Array(count * 3);
     
     const branches = 3;
-    const spin = 1.6;
+    const spin = 1.95; // Tighter spiral factor
     
     for (let i = 0; i < count; i++) {
-      // 1. Math-driven spiral galaxy distribution
-      const r = Math.random() * 9.0 + 0.1; // Distance from galactic center
+      // 1. Math-driven spiral distribution
+      // Dense center concentration using exponent power on random
+      const r = Math.pow(Math.random(), 1.5) * 8.5 + 0.15;
       const branchAngle = ((i % branches) * Math.PI * 2) / branches;
       const spinAngle = r * spin;
       
-      // Dispersion offsets (higher concentration near the core)
-      const dispersionPower = 3.5;
-      const spreadFactor = 0.35 * (r + 1.2);
-      const randomX = Math.pow(Math.random(), dispersionPower) * (Math.random() < 0.5 ? 1 : -1) * spreadFactor;
-      const randomY = Math.pow(Math.random(), dispersionPower) * (Math.random() < 0.5 ? 1 : -1) * spreadFactor;
-      const randomZ = Math.pow(Math.random(), dispersionPower) * (Math.random() < 0.5 ? 1 : -1) * spreadFactor * 0.45;
+      // Tight radial arm spreading to ensure the spiral shapes stay highly defined
+      const spread = 0.08 * (r + 0.4);
+      const thetaOffset = Math.random() * Math.PI * 2;
+      const spreadDist = Math.random() * spread;
+      
+      const randomX = Math.sin(thetaOffset) * spreadDist;
+      const randomY = Math.cos(thetaOffset) * spreadDist;
+      const randomZ = (Math.random() - 0.5) * spread * 0.12; // Flat disk depth
       
       const x = Math.cos(branchAngle + spinAngle) * r + randomX;
       const y = Math.sin(branchAngle + spinAngle) * r + randomY;
-      const z = randomZ; // Thin disk thickness
+      const z = randomZ;
       
       pos[i * 3] = x;
       pos[i * 3 + 1] = y;
       pos[i * 3 + 2] = z;
       
-      // 2. Color interpolation (Golden Peach center to Sky Blue outer arms)
+      // 2. Color interpolation (Golden Peach core to Sky Blue arms to Lavender edges)
       const mixedColor = new THREE.Color();
-      const colorCore = new THREE.Color("#fdba74"); // Warm Peach Core
-      const colorOuter = new THREE.Color("#38bdf8"); // Sky Blue Arms
-      const colorPeriphery = new THREE.Color("#ddd6fe"); // Lavender edges
+      const colorCore = new THREE.Color("#fdba74"); // Warm Peach
+      const colorOuter = new THREE.Color("#38bdf8"); // Cosmic Sky Blue
+      const colorPeriphery = new THREE.Color("#ddd6fe"); // Lavender outer limits
       
-      const ratio = r / 9.0;
-      if (ratio < 0.5) {
-        mixedColor.copy(colorCore).lerp(colorOuter, ratio * 2);
+      const ratio = r / 8.5;
+      if (ratio < 0.35) {
+        mixedColor.copy(colorCore).lerp(colorOuter, ratio / 0.35);
       } else {
-        mixedColor.copy(colorOuter).lerp(colorPeriphery, (ratio - 0.5) * 2);
+        mixedColor.copy(colorOuter).lerp(colorPeriphery, (ratio - 0.35) / 0.65);
       }
       
       cols[i * 3] = mixedColor.r;
@@ -69,18 +73,18 @@ export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }
     
     // Constant rotation of the galaxy
     if (!reducedMotion) {
-      // Spins faster as scroll goes down, simulating acceleration into the wormhole
-      const rotationSpeed = 0.05 + scrollProgress * 0.15;
+      // Rotation accelerates slightly on scroll
+      const rotationSpeed = 0.04 + scrollProgress * 0.10;
       pointsRef.current.rotation.z += delta * rotationSpeed;
     }
     
-    // Subtle cosmic breathing effect along scale
-    const scale = 1.0 + Math.sin(state.clock.getElapsedTime() * 0.5) * 0.02;
+    // Subtle cosmic breathing scale pulse
+    const scale = 1.0 + Math.sin(state.clock.getElapsedTime() * 0.4) * 0.015;
     pointsRef.current.scale.set(scale, scale, scale);
   });
   
   return (
-    <points ref={pointsRef} position={[0, 0, -10]}>
+    <points ref={pointsRef}>
       <bufferGeometry>
         <bufferAttribute
           attach="attributes-position"
@@ -92,11 +96,11 @@ export default function SpiralGalaxy({ scrollProgress, isMobile, reducedMotion }
         />
       </bufferGeometry>
       <pointsMaterial
-        size={isMobile ? 0.065 : 0.045}
+        size={isMobile ? 0.055 : 0.038}
         sizeAttenuation={true}
         vertexColors={true}
         transparent={true}
-        opacity={0.9}
+        opacity={0.92}
         blending={THREE.AdditiveBlending}
         depthWrite={false}
       />
