@@ -12,17 +12,18 @@ export default function GalaxyBackground({ scrollProgress, reducedMotion }: Gala
   // Pre-generate random star positions so they remain static on re-renders
   const stars = useMemo(() => {
     const starArray = [];
-    const count = 70;
+    const count = 28;
     for (let i = 0; i < count; i++) {
       starArray.push({
         id: i,
         left: `${Math.random() * 100}%`,
         top: `${Math.random() * 100}%`,
-        // Varying sizes from 1px to 2.5px
-        size: Math.random() * 1.5 + 1.0,
-        opacity: Math.random() * 0.6 + 0.3,
+        // Delicate, subtle sizes (0.8px to 1.6px)
+        size: Math.random() * 0.8 + 0.8,
+        // Faint, quiet opacities (0.15 to 0.45)
+        opacity: Math.random() * 0.3 + 0.15,
         // Alternate parallax depth layer: 0 = midground, 1 = foreground
-        depth: Math.random() > 0.5 ? 1 : 0
+        depth: Math.random() > 0.6 ? 1 : 0
       });
     }
     return starArray;
