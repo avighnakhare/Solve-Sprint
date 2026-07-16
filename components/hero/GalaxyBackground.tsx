@@ -9,20 +9,17 @@ interface GalaxyBackgroundProps {
 }
 
 export default function GalaxyBackground({ scrollProgress, reducedMotion }: GalaxyBackgroundProps) {
-  // Pre-generate random star positions so they remain static on re-renders
+  // Pre-generate random glowing cyan stars
   const stars = useMemo(() => {
     const starArray = [];
-    const count = 28;
+    const count = 30;
     for (let i = 0; i < count; i++) {
       starArray.push({
         id: i,
         left: `${Math.random() * 100}%`,
         top: `${Math.random() * 100}%`,
-        // Delicate, subtle sizes (0.8px to 1.6px)
-        size: Math.random() * 0.8 + 0.8,
-        // Faint, quiet opacities (0.15 to 0.45)
-        opacity: Math.random() * 0.3 + 0.15,
-        // Alternate parallax depth layer: 0 = midground, 1 = foreground
+        size: Math.random() * 1.2 + 0.8,
+        opacity: Math.random() * 0.4 + 0.1,
         depth: Math.random() > 0.6 ? 1 : 0
       });
     }
@@ -30,90 +27,88 @@ export default function GalaxyBackground({ scrollProgress, reducedMotion }: Gala
   }, []);
 
   // Parallax motion mappings based on scroll progress
-  // Galaxy image zoom scale goes from 1.05 to 1.35
-  const scale = reducedMotion ? 1.05 : 1.05 + scrollProgress * 0.30;
-  const imageY = reducedMotion ? 0 : scrollProgress * -45;
-  const imageX = reducedMotion ? 0 : scrollProgress * 15;
+  // Scale the Spline model as the user scrolls
+  const scale = reducedMotion ? 1.0 : 1.0 + scrollProgress * 0.16;
+  const robotY = reducedMotion ? 0 : scrollProgress * -40;
+  const robotX = reducedMotion ? 0 : scrollProgress * 10;
 
-  // Parallax translation for stars (stars move faster/slower relative to background for depth)
-  const midgroundY = reducedMotion ? 0 : scrollProgress * -75;
-  const foregroundY = reducedMotion ? 0 : scrollProgress * -140;
+  // Star parallax movement
+  const midgroundY = reducedMotion ? 0 : scrollProgress * -60;
+  const foregroundY = reducedMotion ? 0 : scrollProgress * -120;
 
   return (
-    <div className="absolute inset-0 w-full h-full bg-[#030712] overflow-hidden">
+    <div className="absolute inset-0 w-full h-full bg-[#000000] overflow-hidden">
       
-      {/* 1. Main High-Resolution Galaxy Image (Absolute cover) */}
+      {/* 1. Spline 3D Interactive Robot Model Iframe */}
       <motion.div
-        className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full pointer-events-auto"
         style={{
-          backgroundImage: "url('/assets/galaxy/hero-galaxy.webp')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
           scale: scale,
-          y: imageY,
-          x: imageX
+          y: robotY,
+          x: robotX
         }}
-        transition={{ type: "spring", stiffness: 80, damping: 25 }}
-      />
+      >
+        <iframe
+          src="https://my.spline.design/genkubgreetingrobot-wBcIwAxJSdGulSZgdsRSFbdn/"
+          className="w-full h-full border-0 select-none"
+          allow="autoplay; fullscreen"
+          title="Spline 3D Robot"
+        />
+      </motion.div>
 
-      {/* 2. Soft Ambient Radial Glow Overlays (Cyan / Peach / Lavender glow) */}
-      <div className="absolute inset-0 pointer-events-none mix-blend-screen opacity-40">
-        {/* Cyan glow top-left */}
-        <div className="absolute top-[10%] left-[5%] w-[45vw] h-[45vw] rounded-full bg-cyan-500/15 blur-[120px]" />
-        {/* Peach glow mid-right */}
-        <div className="absolute top-[40%] right-[-5%] w-[50vw] h-[50vw] rounded-full bg-orange-400/10 blur-[130px]" />
-        {/* Lavender glow bottom-left */}
-        <div className="absolute bottom-[15%] left-[15%] w-[40vw] h-[40vw] rounded-full bg-purple-500/10 blur-[110px]" />
+      {/* 2. Cyberpunk Cyan Radial Glow Overlays */}
+      <div className="absolute inset-0 pointer-events-none mix-blend-screen opacity-50 z-[2]">
+        {/* Neon Cyan glow top-left */}
+        <div className="absolute top-[12%] left-[8%] w-[45vw] h-[45vw] rounded-full bg-[#00FFD1]/8 blur-[130px]" />
+        {/* Neon Cyan glow bottom-right */}
+        <div className="absolute bottom-[20%] right-[10%] w-[40vw] h-[40vw] rounded-full bg-[#00FFD1]/6 blur-[110px]" />
       </div>
 
-      {/* 3. Dark Vignette and Readability Overlays */}
-      {/* Radial vignette keeping the center soft and edges dark */}
+      {/* 3. Dark Vignette Readability Filters */}
       <div 
-        className="absolute inset-0 pointer-events-none" 
+        className="absolute inset-0 pointer-events-none z-[3]" 
         style={{
-          background: "radial-gradient(circle at center, rgba(3, 7, 18, 0.15) 0%, rgba(3, 7, 18, 0.65) 50%, rgba(3, 7, 18, 0.90) 80%, #030712 100%)"
+          background: "radial-gradient(circle at center, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.85) 80%, #000000 100%)"
         }}
       />
       
-      {/* Bottom gradient mask fading smoothly to black */}
+      {/* Bottom fade-to-black mask */}
       <div 
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none z-[3]"
         style={{
-          background: "linear-gradient(to bottom, transparent 65%, rgba(3, 7, 18, 0.85) 85%, #030712 100%)"
+          background: "linear-gradient(to bottom, transparent 65%, rgba(0, 0, 0, 0.8) 85%, #000000 100%)"
         }}
       />
 
-      {/* 4. Multilayer Parallax CSS Stars */}
-      {/* Midground Stars Layer */}
+      {/* 4. Subtle Parallax Cyan Stars */}
       <motion.div 
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none z-[4]"
         style={{ y: midgroundY }}
       >
         {stars.filter(s => s.depth === 0).map(star => (
           <div
             key={star.id}
-            className="absolute rounded-full bg-white animate-pulse"
+            className="absolute rounded-full bg-[#00FFD1] animate-pulse"
             style={{
               left: star.left,
               top: star.top,
               width: `${star.size}px`,
               height: `${star.size}px`,
               opacity: star.opacity,
-              animationDuration: `${3 + (star.id % 4)}s`
+              animationDuration: `${4 + (star.id % 3)}s`
             }}
           />
         ))}
       </motion.div>
 
-      {/* Foreground Stars Layer (Moves faster) */}
       <motion.div 
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none z-[4]"
         style={{ y: foregroundY }}
       >
         {stars.filter(s => s.depth === 1).map(star => (
           <div
             key={star.id}
-            className="absolute rounded-full bg-white/90"
+            className="absolute rounded-full bg-[#00FFD1]/80"
             style={{
               left: star.left,
               top: star.top,
