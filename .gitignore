@@ -1,4 +1,7 @@
 .next
+.next-dev
+.open-next
+dist
 node_modules
 dev.db
 dev.db-journal
@@ -6,3 +9,4 @@ dev.db-journal
 .env
 .env.local
 .env.*.local
+.wrangler

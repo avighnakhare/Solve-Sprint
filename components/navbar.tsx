@@ -44,14 +44,14 @@ export async function Navbar() {
           </span>
           <span>SolveSprint</span>
         </Link>
-        <div className="hidden items-center gap-2 rounded-full border border-orange/20 bg-white/70 p-1 text-sm font-semibold text-slate-700 shadow-sm md:flex">
+        <div className="hidden items-center gap-2 rounded-full border border-orange/20 bg-white/70 p-1 text-sm font-semibold text-slate-700 shadow-sm lg:flex">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="rounded-full px-3 py-2 hover:bg-cream hover:text-ink">
               {link.label}
             </Link>
           ))}
         </div>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <ButtonLink href="/logout" variant="secondary" className="px-4 py-2">
               <LogOut className="h-4 w-4" />

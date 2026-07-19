@@ -1,13 +1,45 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaD1 } from "@prisma/adapter-d1";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
 };
 
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+function createLocalClient() {
+  return new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"]
   });
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+function getCloudflareD1Client() {
+  try {
+    const { env } = getCloudflareContext();
+    const d1 = (env as { DB?: unknown }).DB;
+
+    if (!d1) return null;
+
+    return new PrismaClient({
+      adapter: new PrismaD1(d1 as never),
+      log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"]
+    });
+  } catch {
+    return null;
+  }
+}
+
+function getClient() {
+  const cloudflareClient = getCloudflareD1Client();
+  if (cloudflareClient) return cloudflareClient;
+
+  globalForPrisma.prisma ??= createLocalClient();
+  return globalForPrisma.prisma;
+}
+
+export const db = new Proxy({} as PrismaClient, {
+  get(_target, prop, receiver) {
+    const client = getClient();
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === "function" ? value.bind(client) : value;
+  }
+});

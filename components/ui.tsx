@@ -218,7 +218,23 @@ export function FeatureCard({
         tone === "rose" && "border-rose-200 bg-rose-50"
       )}
     >
-      {icon ? <div className={cn("mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/75 text-ink shadow-sm", tone === "navy" && "bg-white/10 text-white")}>{icon}</div> : null}
+      {icon ? (
+        <div
+          className={cn(
+            "mb-4",
+            tone === "navy" ? "text-amber-300" : "text-orange-600/90",
+            tone === "blue" && "text-sky-700",
+            tone === "green" && "text-emerald-700",
+            tone === "orange" && "text-orange-700",
+            tone === "lavender" && "text-violet-700",
+            tone === "pink" && "text-pink-700",
+            tone === "teal" && "text-teal-700",
+            tone === "slate" && "text-slate-600"
+          )}
+        >
+          <div className="scale-110 origin-left">{icon}</div>
+        </div>
+      ) : null}
       <h3 className={cn("text-lg font-semibold tracking-tight", tone === "navy" ? "text-white" : "text-ink")}>{title}</h3>
       {body ? <p className={cn("mt-2 text-sm leading-6", tone === "navy" ? "text-slate-200" : "text-slate-700")}>{body}</p> : null}
       {children ? <div className="mt-4">{children}</div> : null}

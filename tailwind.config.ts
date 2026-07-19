@@ -25,6 +25,11 @@ const config: Config = {
         coral: "#F97316",
         teal: "#0F766E"
       },
+      fontFamily: {
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ['"Kode Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ["Orbitron", "Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+      },
       boxShadow: {
         premium: "0 24px 80px rgba(16, 24, 40, 0.16)",
         card: "0 18px 50px rgba(16, 24, 40, 0.08)",
