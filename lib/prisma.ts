@@ -1,13 +1,21 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaD1 } from "@prisma/adapter-d1";
+import { PrismaLibSQL } from "@prisma/adapter-libsql";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { resolve } from "node:path";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
 };
 
 function createLocalClient() {
+  const configuredUrl = process.env.DATABASE_URL || "file:./dev.db";
+  const url = configuredUrl.startsWith("file:./")
+    ? `file:${resolve(process.cwd(), "prisma", configuredUrl.slice("file:./".length))}`
+    : configuredUrl;
+
   return new PrismaClient({
+    adapter: new PrismaLibSQL({ url }),
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"]
   });
 }

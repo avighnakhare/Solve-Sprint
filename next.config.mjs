@@ -22,6 +22,12 @@ export default function getNextConfig(phase) {
       serverComponentsExternalPackages: ["@prisma/client", ".prisma/client"],
       outputFileTracingExcludes: {
         "*": ["node_modules/.prisma/client/query_engine-windows.dll.node"]
+      },
+      outputFileTracingIncludes: {
+        "*": [
+          "node_modules/@libsql/client/lib-esm/**/*",
+          "node_modules/@libsql/isomorphic-ws/**/*"
+        ]
       }
     },
     async headers() {
