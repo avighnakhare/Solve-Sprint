@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import type { User } from "@prisma/client";
 import { Role, type RoleValue } from "@/lib/db-types";
 import { db } from "@/lib/prisma";
-import { normalizeEmail } from "@/lib/utils";
 
 export const SESSION_COOKIE = "solvesprint_session";
 
@@ -17,21 +16,8 @@ function secretKey() {
   return new TextEncoder().encode(secret || "dev-only-change-this-solvesprint-secret");
 }
 
-export function adminEmailSet() {
-  return new Set(
-    (process.env.ADMIN_EMAILS || "")
-      .split(/[,;\s]+/)
-      .map((email) => normalizeEmail(email.replace(/^mailto:/, "")))
-      .filter(Boolean)
-  );
-}
-
 export function effectiveRoleFor(user: Pick<User, "email" | "role">): RoleValue {
-  return adminEmailSet().has(normalizeEmail(user.email)) ? Role.ADMIN : (user.role as RoleValue);
-}
-
-export function roleForNewUser(email: string, fallback: RoleValue | string) {
-  return adminEmailSet().has(normalizeEmail(email)) ? Role.ADMIN : fallback;
+  return user.role as RoleValue;
 }
 
 export async function hashPassword(password: string) {

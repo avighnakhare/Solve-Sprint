@@ -1,4 +1,5 @@
-import { Button, ButtonLink, Card, EmptyState, Notice, PageHeader } from "@/components/ui";
+import { Button, ButtonLink, Card, EmptyState, Notice } from "@/components/ui";
+import { FocusedFlowShell } from "@/components/focused-flow-shell";
 import { InviteSignupForm } from "@/components/forms/invite-signup-form";
 import { acceptInviteAction, declineInviteAction } from "@/lib/actions";
 import { getCurrentUser } from "@/lib/auth";
@@ -15,36 +16,22 @@ export default async function InvitePage({
 }) {
   if (searchParams.declined) {
     return (
-      <section className="bg-mist py-12 sm:py-16">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <EmptyState title="You declined this invitation." body="The invite token can no longer be used." />
-        </div>
-      </section>
+      <FocusedFlowShell eyebrow="Team invitation" title="Invitation declined." body="The invitation has been closed and its token can no longer be used.">
+        <EmptyState title="No further action is required." body="You can still browse public challenges or join another team through a new invitation." actions={<ButtonLink href="/challenges">Browse challenges</ButtonLink>} />
+      </FocusedFlowShell>
     );
   }
 
   const invite = await db.teamMember.findFirst({
-    where: {
-      inviteTokenHash: hashInviteToken(params.token),
-      status: "PENDING"
-    },
-    include: {
-      team: {
-        include: {
-          challenge: true,
-          leadStudent: { include: { user: true } }
-        }
-      }
-    }
+    where: { inviteTokenHash: hashInviteToken(params.token), status: "PENDING" },
+    include: { team: { include: { challenge: true, leadStudent: { include: { user: true } } } } }
   });
 
   if (!invite || searchParams.invalid || !invite.inviteTokenExpiresAt || invite.inviteTokenExpiresAt < new Date()) {
     return (
-      <section className="bg-mist py-12 sm:py-16">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <EmptyState title="This invitation is invalid or expired." body="Ask the team lead to send a new invite if registration is still open." />
-        </div>
-      </section>
+      <FocusedFlowShell eyebrow="Team invitation" title="This invitation is unavailable." body="It may have expired, already been used, or been replaced by the team lead.">
+        <EmptyState title="Ask the team lead for a new invitation." body="A new link can be used only while challenge registration remains open." actions={<ButtonLink href="/challenges" variant="secondary">Browse challenges</ButtonLink>} />
+      </FocusedFlowShell>
     );
   }
 
@@ -56,57 +43,52 @@ export default async function InvitePage({
   const canAcceptLoggedIn = currentUser?.email.toLowerCase() === invite.invitedEmail && currentUser.studentProfile;
 
   return (
-    <section className="bg-mist py-12 sm:py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-orange/20 bg-gradient-to-br from-white via-cream to-mint/40 p-6 shadow-card sm:p-8">
-          <PageHeader
-            eyebrow="Team invite"
-            title={`Join ${invite.team.teamName}`}
-            body={`${leadName} invited you to join a SolveSprint team.`}
-          />
-        </div>
-        <div className="mt-8 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-          <Card>
-            <h2 className="text-xl font-semibold text-ink">{invite.team.challenge.title}</h2>
-            <div className="mt-5 space-y-3 text-sm text-slate-700">
-              <p>Team: {invite.team.teamName}</p>
-              <p>Invited email: {invite.invitedEmail}</p>
-              <p>Team lead: {leadName}</p>
-              <p>Invite expires: {formatDateTime(invite.inviteTokenExpiresAt)}</p>
-            </div>
-            <form action={declineInviteAction} className="mt-6">
-              <input type="hidden" name="token" value={params.token} />
-              <Button type="submit" variant="secondary">Decline invitation</Button>
-            </form>
-          </Card>
-          <Card>
-            {searchParams.wrongAccount ? <Notice tone="error">Log in with {invite.invitedEmail} to accept this invitation.</Notice> : null}
-            {searchParams.duplicate ? <Notice tone="error">This student or email is already on another team for this challenge.</Notice> : null}
-            {existingUser ? (
-              canAcceptLoggedIn ? (
-                <form action={acceptInviteAction} className="space-y-5">
-                  <input type="hidden" name="token" value={params.token} />
-                  <Notice tone="info">You are logged in with the invited email.</Notice>
-                  <Button type="submit">{searchParams.intent === "decline" ? "Accept instead" : "Accept invitation"}</Button>
-                </form>
-              ) : (
-                <div className="space-y-5">
-                  <Notice tone="info">An account already exists for this email. Log in with {invite.invitedEmail} to accept.</Notice>
-                  <ButtonLink href={`/login?next=/invite/${params.token}`}>Log in to accept</ButtonLink>
-                </div>
-              )
+    <FocusedFlowShell
+      eyebrow="Team invitation"
+      title={`Join ${invite.team.teamName}`}
+      body={`${leadName} invited you to work on ${invite.team.challenge.title}. Review the team and choose how to respond.`}
+    >
+      <div className="focused-auth-grid">
+        <aside>
+          <h2>Invitation details</h2>
+          <dl>
+            <div><dt>Challenge</dt><dd>{invite.team.challenge.title}</dd></div>
+            <div><dt>Team</dt><dd>{invite.team.teamName}</dd></div>
+            <div><dt>Team lead</dt><dd>{leadName}</dd></div>
+            <div><dt>Invited account</dt><dd>{invite.invitedEmail}</dd></div>
+            <div><dt>Expires</dt><dd>{formatDateTime(invite.inviteTokenExpiresAt)}</dd></div>
+          </dl>
+          <form action={declineInviteAction}>
+            <input type="hidden" name="token" value={params.token} />
+            <Button type="submit" variant="secondary">Decline invitation</Button>
+          </form>
+        </aside>
+        <Card>
+          {searchParams.wrongAccount ? <Notice tone="error">Log in with the invited account to accept this invitation.</Notice> : null}
+          {searchParams.duplicate ? <Notice tone="error">This student is already accepted or pending on another team for the challenge.</Notice> : null}
+          {existingUser ? (
+            canAcceptLoggedIn ? (
+              <form action={acceptInviteAction} className="space-y-5">
+                <input type="hidden" name="token" value={params.token} />
+                <Notice tone="info">You are signed in with the invited account.</Notice>
+                <Button type="submit">{searchParams.intent === "decline" ? "Accept instead" : "Accept invitation"}</Button>
+              </form>
             ) : (
-              <div>
-                <h2 className="text-xl font-semibold text-ink">Create your student account</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Your email is locked to the invited address.</p>
-                <div className="mt-6">
-                  <InviteSignupForm email={invite.invitedEmail} token={params.token} />
-                </div>
+              <div className="space-y-5">
+                <h2 className="text-xl font-semibold text-ink">Sign in to respond</h2>
+                <p className="text-sm leading-6 text-slate-600">An account already exists for the invited address. Sign in with that account to protect the invitation.</p>
+                <ButtonLink href={`/login?next=/invite/${params.token}`}>Log in to accept</ButtonLink>
               </div>
-            )}
-          </Card>
-        </div>
+            )
+          ) : (
+            <div>
+              <h2 className="text-xl font-semibold text-ink">Create the invited student account</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">The email is locked to the invitation and will join the team after account creation.</p>
+              <div className="mt-6"><InviteSignupForm email={invite.invitedEmail} token={params.token} /></div>
+            </div>
+          )}
+        </Card>
       </div>
-    </section>
+    </FocusedFlowShell>
   );
 }

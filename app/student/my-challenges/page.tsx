@@ -1,5 +1,4 @@
-import { ArrowRight, Send, Sparkles } from "lucide-react";
-import { Badge, ButtonLink, Card, EmptyState, Notice, StatCard } from "@/components/ui";
+import { Badge, ButtonLink, EmptyState, Notice, StatCard } from "@/components/ui";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ChallengeStatusBadge } from "@/components/status-badges";
 import { requireStudent } from "@/lib/auth";
@@ -9,37 +8,34 @@ import { labelFor } from "@/lib/constants";
 
 function TeamCard({ membership }: { membership: Awaited<ReturnType<typeof loadMemberships>>[number] }) {
   const acceptedCount = membership.team.members.filter((member) => member.status === "ACCEPTED").length;
+  const pendingCount = membership.team.members.filter((member) => member.status === "PENDING").length;
   const submitted = Boolean(membership.team.submission);
   return (
-    <Card className="transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex flex-wrap gap-2">
-            <ChallengeStatusBadge status={membership.team.challenge.status} />
-            <Badge tone={membership.status === "ACCEPTED" ? "green" : "orange"}>{labelFor(membership.status)}</Badge>
-          </div>
-          <h2 className="mt-4 text-xl font-semibold text-ink">{membership.team.challenge.title}</h2>
-          <p className="mt-1 text-sm text-muted">{membership.team.teamName} - {membership.role === "LEAD" ? "Team Lead" : "Member"}</p>
-          <div className="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-3">
-            <p className="rounded-2xl bg-mint/60 px-3 py-2">Accepted teammates: {acceptedCount}</p>
-            <p className="rounded-2xl bg-sky/50 px-3 py-2">Deadline: {formatDate(membership.team.challenge.submissionDeadline)}</p>
-            <p className="rounded-2xl bg-lavender/55 px-3 py-2">Submission: {submitted ? "Submitted" : "Not submitted"}</p>
-          </div>
-        </div>
+    <article className="workspace-row">
+      <div>
         <div className="flex flex-wrap gap-2">
+          <ChallengeStatusBadge status={membership.team.challenge.status} />
+          <Badge tone={membership.status === "ACCEPTED" ? "green" : "orange"}>{labelFor(membership.status)}</Badge>
+        </div>
+        <h3 className="mt-3">{membership.team.challenge.title}</h3>
+        <p>{membership.team.teamName} · {membership.role === "LEAD" ? "Team lead" : "Team member"}</p>
+      </div>
+      <div className="workspace-row__meta">
+        <span>{acceptedCount} accepted · {pendingCount} pending</span>
+        <span>Due {formatDate(membership.team.challenge.submissionDeadline)}</span>
+        <span>{submitted ? "Submission received" : "Submission not yet received"}</span>
+      </div>
+      <div className="workspace-row__actions">
           <ButtonLink href={`/challenges/${membership.team.challenge.slug}`} variant="secondary" className="px-4 py-2">
-            View Challenge
-            <ArrowRight className="h-4 w-4" />
+            View brief
           </ButtonLink>
           {membership.status === "ACCEPTED" && membership.team.challenge.submissionDeadline >= new Date() ? (
             <ButtonLink href={`/challenges/${membership.team.challenge.slug}/submit`} className="px-4 py-2">
-              <Send className="h-4 w-4" />
-              Submit Solution
+              {submitted ? "Update submission" : "Prepare submission"}
             </ButtonLink>
           ) : null}
-        </div>
       </div>
-    </Card>
+    </article>
   );
 }
 
@@ -77,6 +73,9 @@ export default async function StudentMyChallengesPage({
       !membership.team.submission &&
       membership.team.challenge.status !== "COMPLETED"
   );
+  const nextMembership = [...active].sort(
+    (a, b) => a.team.challenge.submissionDeadline.getTime() - b.team.challenge.submissionDeadline.getTime()
+  )[0];
 
   const sections = [
     { title: "My active challenges", items: active, empty: "No active challenge work yet." },
@@ -86,7 +85,7 @@ export default async function StudentMyChallengesPage({
   ];
 
   return (
-    <DashboardShell title="My Challenges" body="Track active registrations, pending invites, submissions, and completed challenges.">
+    <DashboardShell audience="student" title="My challenges" body="Track team readiness, deadlines, submissions, and completed work.">
       <div className="space-y-4">
         {searchParams.welcome ? <Notice>Student account created.</Notice> : null}
         {searchParams.teamCreated ? <Notice>Team created.</Notice> : null}
@@ -97,17 +96,26 @@ export default async function StudentMyChallengesPage({
         ) : null}
         {searchParams.inviteError ? <Notice tone="error">Team created, but at least one invite email could not be sent.</Notice> : null}
       </div>
-      <Card className="mt-6 bg-gradient-to-br from-white via-cream to-mint/50">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Badge tone="green">Student workspace</Badge>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink">Welcome, {student.firstName}.</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Your teams, pending invites, and solution submissions stay organized here.</p>
-          </div>
-          <ButtonLink href="/challenges" variant="warm">Browse Challenges</ButtonLink>
+      <section className="workspace-next-action">
+        <div>
+          <p>Next action</p>
+          <h2>{nextMembership ? `Prepare ${nextMembership.team.teamName} for submission.` : pending.length ? "Review your pending invitation." : "Find a brief worth building."}</h2>
+          <span>
+            {nextMembership
+              ? `${nextMembership.team.members.filter((member) => member.status === "ACCEPTED").length} teammates are accepted. The submission is due ${formatDate(nextMembership.team.challenge.submissionDeadline)}.`
+              : pending.length
+                ? "Open the invitation link sent to your invited email to accept or decline."
+                : `Welcome, ${student.firstName}. Browse public briefs and create a team when registration is open.`}
+          </span>
         </div>
-      </Card>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ButtonLink
+          href={nextMembership ? `/challenges/${nextMembership.team.challenge.slug}/submit` : "/challenges"}
+          variant="warm"
+        >
+          {nextMembership ? "Prepare submission" : "Browse challenges"}
+        </ButtonLink>
+      </section>
+      <div className="workspace-metrics">
         <StatCard label="Active challenges" value={active.length} tone="green" />
         <StatCard label="Pending invites" value={pending.length} tone="orange" />
         <StatCard label="Submitted work" value={submitted.length} tone="blue" />
@@ -119,19 +127,21 @@ export default async function StudentMyChallengesPage({
             title="You have not joined any challenges yet."
             body="Browse approved challenges and create or join a team."
             actions={<ButtonLink href="/challenges">Browse Challenges</ButtonLink>}
-            icon={<Sparkles className="h-6 w-6" />}
           />
         </div>
       ) : (
-        <div className="mt-8 space-y-10">
+        <div>
           {sections.map((section) => (
-            <section key={section.title}>
-              <h2 className="text-xl font-semibold text-ink">{section.title}</h2>
-              <div className="mt-4 space-y-4">
+            <section key={section.title} className="workspace-section">
+              <div className="workspace-section__header">
+                <h2>{section.title}</h2>
+                <span>{section.items.length} {section.items.length === 1 ? "item" : "items"}</span>
+              </div>
+              <div>
                 {section.items.length ? (
                   section.items.map((membership) => <TeamCard key={membership.id} membership={membership} />)
                 ) : (
-                  <p className="rounded-2xl border border-dashed border-orange/40 bg-white p-5 text-sm text-muted">{section.empty}</p>
+                  <p className="border-b border-slate-300 py-6 text-sm text-muted">{section.empty}</p>
                 )}
               </div>
             </section>

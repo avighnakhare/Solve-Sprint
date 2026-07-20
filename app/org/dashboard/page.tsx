@@ -1,5 +1,4 @@
-import { Edit, Eye, Plus, Sparkles } from "lucide-react";
-import { Badge, ButtonLink, Card, EmptyState, Notice, StatCard } from "@/components/ui";
+import { ButtonLink, EmptyState, Notice, StatCard } from "@/components/ui";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ChallengeStatusBadge } from "@/components/status-badges";
 import { requireOrganization } from "@/lib/auth";
@@ -25,71 +24,96 @@ export default async function OrgDashboardPage({
   const pendingCount = challenges.filter((challenge) => challenge.status === "SUBMITTED_FOR_REVIEW").length;
   const approvedCount = challenges.filter((challenge) => challenge.status === "APPROVED").length;
   const activeCount = challenges.filter((challenge) => challenge.status === "ACTIVE").length;
+  const actionChallenge =
+    challenges.find((challenge) => ["REQUESTED_EDITS", "REJECTED", "DRAFT"].includes(challenge.status)) ||
+    challenges.find((challenge) => challenge.status === "SUBMITTED_FOR_REVIEW") ||
+    challenges.find((challenge) => challenge.status === "ACTIVE");
+  const totalTeams = challenges.reduce((sum, challenge) => sum + challenge.teams.length, 0);
 
   return (
     <DashboardShell
+      audience="organization"
       title={organization.organizationName}
-      body={`${organization.organizationType.toLowerCase().replace(/_/g, " ")} account - ${organization.status.toLowerCase().replace(/_/g, " ")}`}
-      actions={<ButtonLink href="/org/challenges/new"><Plus className="h-4 w-4" /> Create Challenge</ButtonLink>}
+      body={`${organization.organizationType.toLowerCase().replace(/_/g, " ")} account · ${organization.status.toLowerCase().replace(/_/g, " ")}`}
+      actions={<ButtonLink href="/org/challenges/new">Create challenge</ButtonLink>}
     >
       <div className="space-y-4">
         {searchParams.welcome ? <Notice>Organization account created.</Notice> : null}
         {searchParams.submitted ? <Notice>Your challenge was submitted for review. It will appear publicly only if approved.</Notice> : null}
         {searchParams.resubmitted ? <Notice>Challenge edits submitted for review.</Notice> : null}
       </div>
-      <Card className="mt-6 bg-gradient-to-br from-white via-cream to-peach/60">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Badge tone="orange">Organization profile</Badge>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink">{organization.organizationName}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-              {organization.description}
-            </p>
-          </div>
-          <ButtonLink href="/org/challenges/new" variant="warm"><Plus className="h-4 w-4" /> Create Challenge</ButtonLink>
+      <section className="workspace-next-action">
+        <div>
+          <p>Next action</p>
+          <h2>
+            {!actionChallenge
+              ? "Create your first student challenge."
+              : ["REQUESTED_EDITS", "REJECTED", "DRAFT"].includes(actionChallenge.status)
+                ? `Complete ${actionChallenge.title}.`
+                : actionChallenge.status === "SUBMITTED_FOR_REVIEW"
+                  ? `${actionChallenge.title} is awaiting platform review.`
+                  : `Monitor participation in ${actionChallenge.title}.`}
+          </h2>
+          <span>
+            {!actionChallenge
+              ? "Turn a focused organizational problem into a brief with clear deliverables, dates, and evaluation criteria."
+              : actionChallenge.status === "SUBMITTED_FOR_REVIEW"
+                ? "The brief is not public yet. You can monitor its status here while the platform reviews it."
+                : `${actionChallenge.teams.length} registered teams · submission deadline ${formatDate(actionChallenge.submissionDeadline)}.`}
+          </span>
         </div>
-      </Card>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ButtonLink
+          href={
+            !actionChallenge
+              ? "/org/challenges/new"
+              : ["REQUESTED_EDITS", "REJECTED", "DRAFT"].includes(actionChallenge.status)
+                ? `/org/challenges/${actionChallenge.id}/edit`
+                : `/org/challenges/${actionChallenge.id}`
+          }
+          variant="warm"
+        >
+          {!actionChallenge ? "Create challenge" : actionChallenge.status === "SUBMITTED_FOR_REVIEW" ? "View review status" : "Open challenge"}
+        </ButtonLink>
+      </section>
+      <div className="workspace-metrics">
         <StatCard label="Challenges created" value={challenges.length} tone="blue" />
         <StatCard label="Pending review" value={pendingCount} tone="orange" />
-        <StatCard label="Approved" value={approvedCount} tone="green" />
         <StatCard label="Active" value={activeCount} tone="lavender" />
-        <StatCard label="Registered teams" value={challenges.reduce((sum, challenge) => sum + challenge.teams.length, 0)} tone="pink" />
-        <StatCard label="Accepted participants" value={challenges.reduce((sum, challenge) => sum + challenge.teams.reduce((teamSum, team) => teamSum + team.members.length, 0), 0)} tone="teal" />
+        <StatCard label="Registered teams" value={totalTeams} tone="pink" />
       </div>
-      <div className="mt-8">
+      <div className="workspace-section">
+        <div className="workspace-section__header">
+          <h2>Challenge portfolio</h2>
+          <span>{approvedCount} approved or scheduled</span>
+        </div>
         {challenges.length ? (
-          <div className="space-y-4">
+          <div>
             {challenges.map((challenge) => {
               const acceptedParticipants = challenge.teams.reduce((sum, team) => sum + team.members.length, 0);
               const canEdit = ["DRAFT", "REJECTED", "REQUESTED_EDITS"].includes(challenge.status);
               return (
-                <Card key={challenge.id} className="transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <article key={challenge.id} className="workspace-row">
                     <div>
                       <ChallengeStatusBadge status={challenge.status} />
-                      <h2 className="mt-3 text-xl font-semibold text-ink">{challenge.title}</h2>
-                      <div className="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-                        <p className="rounded-2xl bg-cream px-3 py-2">Created {formatDate(challenge.createdAt)}</p>
-                        <p className="rounded-2xl bg-sky/50 px-3 py-2">Registration: {formatDate(challenge.registrationCloseAt)}</p>
-                        <p className="rounded-2xl bg-mint/60 px-3 py-2">Submission: {formatDate(challenge.submissionDeadline)}</p>
-                        <p className="rounded-2xl bg-lavender/55 px-3 py-2">Teams: {challenge.teams.length} - Participants: {acceptedParticipants}</p>
-                      </div>
+                      <h3 className="mt-3">{challenge.title}</h3>
+                      <p>Created {formatDate(challenge.createdAt)}</p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="workspace-row__meta">
+                      <span>Registration closes {formatDate(challenge.registrationCloseAt)}</span>
+                      <span>Submission due {formatDate(challenge.submissionDeadline)}</span>
+                      <span>{challenge.teams.length} teams · {acceptedParticipants} accepted participants</span>
+                    </div>
+                    <div className="workspace-row__actions">
                       <ButtonLink href={`/org/challenges/${challenge.id}`} variant="secondary" className="px-4 py-2">
-                        <Eye className="h-4 w-4" />
                         View
                       </ButtonLink>
                       {canEdit ? (
                         <ButtonLink href={`/org/challenges/${challenge.id}/edit`} className="px-4 py-2">
-                          <Edit className="h-4 w-4" />
                           Edit
                         </ButtonLink>
                       ) : null}
                     </div>
-                  </div>
-                </Card>
+                </article>
               );
             })}
           </div>
@@ -97,8 +121,7 @@ export default async function OrgDashboardPage({
           <EmptyState
             title="You have not created any challenges yet."
             body="Create your first challenge and submit it for admin review."
-            actions={<ButtonLink href="/org/challenges/new" variant="warm">Create Your First Challenge</ButtonLink>}
-            icon={<Sparkles className="h-6 w-6" />}
+            actions={<ButtonLink href="/org/challenges/new" variant="warm">Create your first challenge</ButtonLink>}
           />
         )}
       </div>

@@ -1,30 +1,63 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+type WorkspaceAudience = "student" | "organization" | "admin";
+
+const workspaceNav: Record<WorkspaceAudience, Array<{ href: string; label: string }>> = {
+  student: [
+    { href: "/student/my-challenges", label: "My challenges" },
+    { href: "/challenges", label: "Browse" },
+    { href: "/student/profile", label: "Profile" }
+  ],
+  organization: [
+    { href: "/org/dashboard", label: "Overview" },
+    { href: "/org/challenges/new", label: "New challenge" },
+    { href: "/challenges", label: "Public directory" }
+  ],
+  admin: [
+    { href: "/admin", label: "Review queue" },
+    { href: "/challenges", label: "Public directory" },
+    { href: "/leaderboard", label: "Recognition" }
+  ]
+};
+
 export function DashboardShell({
+  audience,
   title,
   body,
   actions,
   children
 }: {
+  audience: WorkspaceAudience;
   title: string;
   body?: string;
   actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="bg-mist py-10 sm:py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-orange/20 bg-gradient-to-br from-white via-cream to-sky/40 p-6 shadow-card sm:p-8">
+    <section className="workspace-page" data-workspace={audience}>
+      <header className="workspace-header">
+        <Link href="/" className="workspace-brand" aria-label="SolveSprint home">
+          <span aria-hidden="true">S</span>
+          <strong>SolveSprint</strong>
+        </Link>
+        <nav aria-label={`${audience} workspace navigation`}>
+          {workspaceNav[audience].map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+        </nav>
+        <Link href="/logout" className="workspace-logout">Log out</Link>
+      </header>
+      <div className="workspace-shell">
+        <div className="workspace-heading">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal">Workspace</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
-            {body ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{body}</p> : null}
+            <p>{audience === "admin" ? "Platform operations" : `${audience} workspace`}</p>
+            <h1>{title}</h1>
+            {body ? <span>{body}</span> : null}
           </div>
-          {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
+          {actions ? <div className="workspace-heading__actions">{actions}</div> : null}
           </div>
         </div>
-        <div className="mt-8">{children}</div>
+        <div className="workspace-content">{children}</div>
       </div>
     </section>
   );

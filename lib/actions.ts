@@ -23,7 +23,6 @@ import {
   requireAdmin,
   requireOrganization,
   requireStudent,
-  roleForNewUser,
   verifyPassword
 } from "@/lib/auth";
 import { db } from "@/lib/prisma";
@@ -35,6 +34,7 @@ import { isRegistrationOpen } from "@/lib/challenges";
 
 const requiredCheck = z.boolean().refine(Boolean, "Required.");
 const password = z.string().min(8, "Use at least 8 characters.");
+const studentPassword = z.string().min(12, "Use at least 12 characters.");
 const optionalUrl = z
   .string()
   .trim()
@@ -47,7 +47,7 @@ const studentSchema = z
     firstName: z.string().min(1, "First name is required."),
     lastName: z.string().min(1, "Last name is required."),
     email: z.string().email("Enter a valid email address.").transform(normalizeEmail),
-    password,
+    password: studentPassword,
     confirmPassword: z.string(),
     grade: z.string().min(1, "Grade is required."),
     schoolName: z.string().min(1, "School name is required."),
@@ -82,6 +82,7 @@ const organizationSchema = z
     website: optionalUrl,
     contactFirstName: z.string().min(1, "Contact first name is required."),
     contactLastName: z.string().min(1, "Contact last name is required."),
+    contactRole: z.string().min(2, "Role or job title is required."),
     contactEmail: z.string().email("Enter a valid email address.").transform(normalizeEmail),
     password,
     confirmPassword: z.string(),
@@ -89,8 +90,7 @@ const organizationSchema = z
     state: z.string().min(1, "State is required."),
     country: z.string().min(1, "Country is required."),
     description: z.string().min(20, "Add a short but useful organization description."),
-    reviewAcknowledged: requiredCheck,
-    accurate: requiredCheck,
+    authorized: requiredCheck,
     agree: requiredCheck
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -273,7 +273,7 @@ export async function studentSignupAction(_: FormState, formData: FormData): Pro
   if (existing) {
     return stateFromError(
       "An account already exists for this email.",
-      { email: ["Use a different email or log in."] },
+      { email: ["We could not create an account with these details. Try logging in or use a different email."] },
       values
     );
   }
@@ -282,7 +282,7 @@ export async function studentSignupAction(_: FormState, formData: FormData): Pro
     data: {
       email: parsed.data.email,
       passwordHash: await hashPassword(parsed.data.password),
-      role: roleForNewUser(parsed.data.email, Role.STUDENT),
+      role: Role.STUDENT,
       studentProfile: {
         create: {
           firstName: parsed.data.firstName,
@@ -310,6 +310,7 @@ export async function organizationSignupAction(_: FormState, formData: FormData)
     website: formValue(formData, "website"),
     contactFirstName: formValue(formData, "contactFirstName"),
     contactLastName: formValue(formData, "contactLastName"),
+    contactRole: formValue(formData, "contactRole"),
     contactEmail: formValue(formData, "contactEmail"),
     password: formValue(formData, "password"),
     confirmPassword: formValue(formData, "confirmPassword"),
@@ -317,22 +318,36 @@ export async function organizationSignupAction(_: FormState, formData: FormData)
     state: formValue(formData, "state"),
     country: formValue(formData, "country"),
     description: formValue(formData, "description"),
-    reviewAcknowledged: checkboxValue(formData, "reviewAcknowledged"),
-    accurate: checkboxValue(formData, "accurate"),
+    authorized: checkboxValue(formData, "authorized"),
     agree: checkboxValue(formData, "agree")
+  };
+  const safeValues = {
+    organizationName: values.organizationName,
+    organizationType: values.organizationType,
+    website: values.website,
+    contactFirstName: values.contactFirstName,
+    contactLastName: values.contactLastName,
+    contactRole: values.contactRole,
+    contactEmail: values.contactEmail,
+    city: values.city,
+    state: values.state,
+    country: values.country,
+    description: values.description,
+    authorized: values.authorized,
+    agree: values.agree
   };
 
   const parsed = organizationSchema.safeParse(values);
   if (!parsed.success) {
-    return stateFromError("Please fix the highlighted fields.", parsed.error.flatten().fieldErrors, values);
+    return stateFromError("Please fix the highlighted fields.", parsed.error.flatten().fieldErrors, safeValues);
   }
 
   const existing = await db.user.findUnique({ where: { email: parsed.data.contactEmail } });
   if (existing) {
     return stateFromError(
-      "An account already exists for this email.",
-      { contactEmail: ["Use a different email or log in."] },
-      values
+      "We could not create an account with these details.",
+      { contactEmail: ["Try logging in or use a different work email."] },
+      safeValues
     );
   }
 
@@ -340,7 +355,8 @@ export async function organizationSignupAction(_: FormState, formData: FormData)
     data: {
       email: parsed.data.contactEmail,
       passwordHash: await hashPassword(parsed.data.password),
-      role: roleForNewUser(parsed.data.contactEmail, Role.ORGANIZATION),
+      // Public organization registration can never assign a privileged stored role.
+      role: Role.ORGANIZATION,
       organizationProfile: {
         create: {
           organizationName: parsed.data.organizationName,
@@ -348,6 +364,7 @@ export async function organizationSignupAction(_: FormState, formData: FormData)
           website: parsed.data.website,
           contactFirstName: parsed.data.contactFirstName,
           contactLastName: parsed.data.contactLastName,
+          contactRole: parsed.data.contactRole,
           city: parsed.data.city,
           state: parsed.data.state,
           country: parsed.data.country,
@@ -367,10 +384,14 @@ export async function loginAction(_: FormState, formData: FormData): Promise<For
     password: formValue(formData, "password"),
     next: formValue(formData, "next")
   };
+  const safeValues = {
+    email: values.email,
+    next: values.next
+  };
 
   const parsed = loginSchema.safeParse(values);
   if (!parsed.success) {
-    return stateFromError("Please fix the highlighted fields.", parsed.error.flatten().fieldErrors, values);
+    return stateFromError("Please fix the highlighted fields.", parsed.error.flatten().fieldErrors, safeValues);
   }
 
   const user = await db.user.findUnique({
@@ -382,14 +403,14 @@ export async function loginAction(_: FormState, formData: FormData): Promise<For
     return stateFromError(
       "The email or password is incorrect.",
       { password: ["Check your email and password."] },
-      values
+      safeValues
     );
   }
 
   await createSession(user);
   const next = safeNext(parsed.data.next);
   if (next) redirect(next);
-  if (roleForNewUser(user.email, user.role) === Role.ADMIN) redirect("/admin");
+  if (user.role === Role.ADMIN) redirect("/admin");
   if (user.organizationProfile) redirect("/org/dashboard");
   redirect("/student/my-challenges");
 }
@@ -826,7 +847,7 @@ export async function inviteStudentSignupAction(_: FormState, formData: FormData
 
   const existing = await db.user.findUnique({ where: { email: invite.invitedEmail } });
   if (existing) {
-    return stateFromError("An account already exists for this invite email.", { email: ["Log in to accept this invite."] }, values);
+    return stateFromError("We could not create an account with these details.", { email: ["Log in to accept the invitation or contact the team lead."] }, values);
   }
 
   const duplicate = await hasDuplicateMembership({
@@ -842,7 +863,7 @@ export async function inviteStudentSignupAction(_: FormState, formData: FormData
     data: {
       email: invite.invitedEmail,
       passwordHash: await hashPassword(parsed.data.password),
-      role: roleForNewUser(invite.invitedEmail, Role.STUDENT),
+      role: Role.STUDENT,
       studentProfile: {
         create: {
           firstName: parsed.data.firstName,
@@ -903,13 +924,14 @@ export async function submitSolutionAction(_: FormState, formData: FormData): Pr
     where: {
       studentId: student.id,
       status: TeamMemberStatus.ACCEPTED,
+      role: TeamRole.LEAD,
       team: { challengeId: challenge.id, status: TeamStatus.REGISTERED }
     },
     include: { team: true }
   });
 
   if (!membership) {
-    return { message: "Only accepted team members can submit for this challenge.", values };
+    return { message: "Only the registered team lead can submit for this challenge.", values };
   }
 
   await db.submission.upsert({
@@ -947,6 +969,19 @@ export async function adminChallengeAction(formData: FormData) {
   if (!challenge) redirect("/admin");
 
   let status: ChallengeStatusValue | null = null;
+  const transitionAllowed =
+    (intent === "approve" && challenge.status === ChallengeStatus.SUBMITTED_FOR_REVIEW) ||
+    (["reject", "request_edits"].includes(intent) && challenge.status === ChallengeStatus.SUBMITTED_FOR_REVIEW) ||
+    (intent === "mark_active" && challenge.status === ChallengeStatus.APPROVED) ||
+    (intent === "mark_closed" &&
+      (challenge.status === ChallengeStatus.APPROVED || challenge.status === ChallengeStatus.ACTIVE)) ||
+    (intent === "mark_completed" &&
+      (challenge.status === ChallengeStatus.ACTIVE || challenge.status === ChallengeStatus.CLOSED));
+
+  if (!transitionAllowed) {
+    redirect(`/admin/challenges/${challengeId}?invalidTransition=1`);
+  }
+
   if (intent === "approve") {
     const now = new Date();
     status =
@@ -996,24 +1031,37 @@ export async function addAwardAction(formData: FormData) {
   const points = safeInt(formData.get("points"));
   const judgeComment = formValue(formData, "judgeComment");
 
-  if (!awardTypes.some((type) => type.value === awardType) || !points || points < 0) {
+  if (!awardTypes.some((type) => type.value === awardType) || !points || points < 1) {
     redirect(`/admin/challenges/${challengeId}?awardError=1`);
   }
 
   const team = await db.team.findFirst({
-    where: { id: teamId, challengeId, status: TeamStatus.REGISTERED }
+    where: {
+      id: teamId,
+      challengeId,
+      status: TeamStatus.REGISTERED,
+      submission: { isNot: null },
+      challenge: { submissionDeadline: { lt: new Date() } }
+    }
   });
   if (!team) redirect(`/admin/challenges/${challengeId}?awardError=1`);
 
-  await db.award.create({
-    data: {
-      challengeId,
-      teamId,
-      awardType,
-      points,
-      judgeComment: judgeComment || null
+  try {
+    await db.award.create({
+      data: {
+        challengeId,
+        teamId,
+        awardType,
+        points,
+        judgeComment: judgeComment || null
+      }
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      redirect(`/admin/challenges/${challengeId}?awardDuplicate=1`);
     }
-  });
+    throw error;
+  }
 
   await db.auditLog.create({
     data: {

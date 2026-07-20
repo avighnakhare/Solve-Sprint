@@ -25,7 +25,6 @@ Copy `.env.example` to `.env` or edit the included local `.env`.
 ```env
 DATABASE_URL="file:./dev.db"
 AUTH_SECRET="replace-with-long-random-secret"
-ADMIN_EMAILS="your-email@example.com"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 RESEND_API_KEY=""
 EMAIL_FROM="SolveSprint <noreply@example.com>"
@@ -49,13 +48,12 @@ npx prisma validate
 npm run build
 ```
 
-## Create an admin account
+## Provision an admin account
 
-1. Set `ADMIN_EMAILS` in `.env` to the email you want to use.
-2. Sign up with that email.
-3. Visit `/admin`.
-
-Any signed-in user whose email is listed in `ADMIN_EMAILS` is treated as an admin.
+Public registration never grants administrative access. Create the user through the
+normal flow, then have an authorized operator set its stored `User.role` to `ADMIN`
+through a controlled database operation. Do not derive admin access from an email
+allowlist.
 
 ## Local invite email testing
 
@@ -68,11 +66,11 @@ If `RESEND_API_KEY` is empty, invite emails are not sent. The app logs the recip
 1. Start with a fresh SQLite database and visit `/challenges`; it should show no fake challenges.
 2. Create a student account and confirm `/student/my-challenges` shows an empty state.
 3. Create an organization account, submit a challenge from `/org/challenges/new`, and confirm it is hidden publicly.
-4. Sign up or log in with an admin email from `ADMIN_EMAILS`, visit `/admin`, and approve the challenge.
+4. Log in with a provisioned admin account, visit `/admin`, and approve the challenge.
 5. Confirm the approved challenge appears in `/challenges`.
 6. Register a student team, invite teammates, and check that only accepted members count as participants.
 7. Use the logged invite links to accept or decline invitations.
-8. Submit a solution as an accepted team member.
+8. Submit a solution as the registered team lead.
 9. Add awards from the admin challenge page and confirm `/leaderboard` shows only awarded teams.
 
 ## Included routes

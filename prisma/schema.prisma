@@ -48,6 +48,7 @@ model OrganizationProfile {
   website            String?
   contactFirstName   String
   contactLastName    String
+  contactRole        String?
   city               String
   state              String
   country            String
@@ -169,6 +170,7 @@ model Award {
 
   @@index([challengeId])
   @@index([teamId])
+  @@unique([challengeId, teamId, awardType])
 }
 
 model WaitlistSignup {

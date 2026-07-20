@@ -9,6 +9,46 @@ export const publicChallengeStatuses: ChallengeStatusValue[] = [
   ChallengeStatus.COMPLETED
 ];
 
+export type PublicChallengeLifecycle =
+  | "opens-soon"
+  | "registration-open"
+  | "building"
+  | "submission-closed"
+  | "under-review"
+  | "completed"
+  | "closed";
+
+export function publicChallengeLifecycle(challenge: {
+  status: ChallengeStatusValue | string;
+  registrationOpenAt: Date;
+  registrationCloseAt: Date;
+  submissionDeadline: Date;
+  judgingStartsAt?: Date;
+  winnerAnnouncementAt?: Date;
+}) {
+  const now = new Date();
+  if (challenge.status === ChallengeStatus.COMPLETED) return "completed" as const;
+  if (challenge.status === ChallengeStatus.CLOSED) return "closed" as const;
+  if (now < challenge.registrationOpenAt) return "opens-soon" as const;
+  if (isRegistrationOpen(challenge)) return "registration-open" as const;
+  if (now <= challenge.submissionDeadline) return "building" as const;
+  if (challenge.judgingStartsAt && now < challenge.judgingStartsAt) return "submission-closed" as const;
+  return "under-review" as const;
+}
+
+export function publicChallengeLifecycleLabel(lifecycle: PublicChallengeLifecycle) {
+  const labels: Record<PublicChallengeLifecycle, string> = {
+    "opens-soon": "Opens soon",
+    "registration-open": "Registration open",
+    building: "Building in progress",
+    "submission-closed": "Submission closed",
+    "under-review": "Under review",
+    completed: "Completed",
+    closed: "Closed"
+  };
+  return labels[lifecycle];
+}
+
 export function isRegistrationOpen(challenge: {
   status: ChallengeStatusValue | string;
   registrationOpenAt: Date;

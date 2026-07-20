@@ -15,21 +15,28 @@ export default async function StudentProfilePage() {
   const awardCount = memberships.reduce((sum, membership) => sum + membership.team.awards.length, 0);
 
   return (
-    <DashboardShell title="Student Profile" body="Your email is private. Profile visibility defaults to private.">
-      <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+    <DashboardShell audience="student" title="Student profile" body="Your email stays private. Profile visibility remains private unless you choose otherwise.">
+      <section className="workspace-next-action">
+        <div>
+          <p>Privacy status</p>
+          <h2>{student.isPublic ? "Your profile display is enabled." : "Your profile is private."}</h2>
+          <span>Your email, school location, and operational account details are not shown on public challenge or recognition pages.</span>
+        </div>
+      </section>
+      <div className="workspace-metrics">
+        <StatCard label="Challenges joined" value={challengeIds.size} tone="blue" />
+        <StatCard label="Teams joined" value={memberships.length} tone="green" />
+        <StatCard label="Submissions" value={submissionCount} tone="orange" />
+        <StatCard label="Awards earned" value={awardCount} tone="lavender" />
+      </div>
+      <div className="mt-10 grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
         <div className="space-y-6">
-          <Card className="bg-gradient-to-br from-white via-cream to-mint/50">
+          <Card>
             <Badge tone={student.isPublic ? "green" : "orange"}>{student.isPublic ? "Public profile" : "Private profile"}</Badge>
             <h2 className="mt-4 text-xl font-semibold text-ink">{student.firstName} {student.lastName}</h2>
             <p className="mt-2 text-sm text-muted">{user.email}</p>
-            <p className="mt-4 text-sm leading-6 text-slate-700">Your email remains private. Visibility only affects profile display fields when enabled.</p>
+            <p className="mt-4 text-sm leading-6 text-slate-700">Visibility affects only future profile display fields. A public portfolio route is not currently available.</p>
           </Card>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            <StatCard label="Challenges joined" value={challengeIds.size} tone="blue" />
-            <StatCard label="Teams joined" value={memberships.length} tone="green" />
-            <StatCard label="Submissions completed" value={submissionCount} tone="orange" />
-            <StatCard label="Awards earned" value={awardCount} tone="lavender" />
-          </div>
         </div>
         <Card>
           <ProfileForm profile={student} />

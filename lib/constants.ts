@@ -83,7 +83,7 @@ const labels: Record<string, string> = {
   COLLEGE_OUTREACH: "College outreach",
   DRAFT: "Draft",
   SUBMITTED_FOR_REVIEW: "Submitted for review",
-  REQUESTED_EDITS: "Requested edits",
+  REQUESTED_EDITS: "Changes requested",
   APPROVED: "Approved",
   ACTIVE: "Open",
   CLOSED: "Closed",

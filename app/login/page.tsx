@@ -1,32 +1,58 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { KeyRound, ShieldCheck } from "lucide-react";
-import { Card, FeatureCard, PageHeader } from "@/components/ui";
+import { AuthShell, loginAuthImage } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/forms/login-form";
+
+export const metadata: Metadata = {
+  title: "Log in | SolveSprint",
+  description: "Return to your SolveSprint challenges, teams, submissions, and reviews."
+};
 
 export default function LoginPage({ searchParams }: { searchParams: { next?: string } }) {
   return (
-    <section className="bg-mist py-12 sm:py-16">
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
-        <div className="space-y-5">
-          <PageHeader title="Log in to SolveSprint." body="Use your student, organization, or admin account email." />
-          <FeatureCard
-            title="One account, role-aware workspace"
-            body="Students, hosts, and admins land in the right workspace after login."
-            icon={<ShieldCheck className="h-5 w-5" />}
-            tone="blue"
-          />
-        </div>
-        <Card className="self-start">
-          <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-peach text-orange-950">
-            <KeyRound className="h-5 w-5" />
+    <AuthShell
+      image={loginAuthImage}
+      visualLabel="About the SolveSprint innovation league"
+      visualEyebrow="SolveSprint • Innovation League"
+      visualHeadline="Keep the sprint moving."
+      visualSupportingText="Return to your challenges, teams, submissions, reviews, and results."
+      visualMetadata="Students • Hosts • Judges"
+      headerPrompt="New to SolveSprint?"
+      headerLinkLabel="Join"
+      headerLinkHref="/student/signup"
+      pageClassName="auth-login-page"
+    >
+      <div className="auth-login-content">
+        <header className="student-signup-intro auth-login-intro">
+          <p>Welcome back</p>
+          <h1>Log in to SolveSprint.</h1>
+          <span>Use the email associated with your account.</span>
+          <small>
+            New to SolveSprint? <Link href="/student/signup">Join</Link>
+          </small>
+        </header>
+
+        <LoginForm next={searchParams.next} />
+
+        <section className="auth-login-registration" aria-labelledby="auth-login-registration-heading">
+          <h2 id="auth-login-registration-heading">New to SolveSprint?</h2>
+          <div>
+            <Link href="/student/signup">
+              Join as a student <span aria-hidden="true">→</span>
+            </Link>
+            <Link href="/organization/signup">
+              Host a challenge <span aria-hidden="true">→</span>
+            </Link>
           </div>
-          <LoginForm next={searchParams.next} />
-          <p className="mt-6 text-sm text-slate-600">
-            New here? <Link href="/student/signup" className="font-semibold text-teal">Join as a student</Link> or{" "}
-            <Link href="/organization/signup" className="font-semibold text-teal">post a challenge</Link>.
-          </p>
-        </Card>
+        </section>
+
+        <footer className="auth-login-utility" aria-label="Account access policies">
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/rules">Rules</Link>
+          <span>© {new Date().getFullYear()} SolveSprint</span>
+        </footer>
       </div>
-    </section>
+    </AuthShell>
   );
 }

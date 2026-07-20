@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useFormState } from "react-dom";
-import { Plus, Trash2 } from "lucide-react";
 import { createTeamAction } from "@/lib/actions";
 import { emptyState, firstError } from "@/lib/forms";
 import { Button, CheckboxField, FormField, Notice } from "@/components/ui";
@@ -48,8 +47,7 @@ export function TeamRegistrationForm({
           </div>
           {inviteRows < maxInviteRows ? (
             <Button type="button" variant="secondary" className="px-3 py-2" onClick={() => setInviteRows((count) => count + 1)}>
-              <Plus className="h-4 w-4" />
-              Add
+              Add teammate
             </Button>
           ) : null}
         </div>
@@ -59,7 +57,7 @@ export function TeamRegistrationForm({
               <FormField label="Name" name="teammateName" defaultValue={teammateNames[index] || ""} />
               <FormField label="Email" name="teammateEmail" type="email" defaultValue={teammateEmails[index] || ""} error={index === 0 ? firstError(state.errors, "teammateEmail") : undefined} />
               <Button type="button" variant="ghost" className="self-end px-3 py-3" onClick={() => setInviteRows((count) => Math.max(0, count - 1))}>
-                <Trash2 className="h-4 w-4" />
+                Remove
               </Button>
             </div>
           ))}

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { LogOut, Plus, Sparkles, UserRound } from "lucide-react";
+import { LogOut, Plus, UserRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { ButtonLink } from "@/components/ui";
 import { Role } from "@/lib/db-types";
 import { MobileMenu } from "@/components/mobile-menu";
+import { DesktopNavLinks } from "@/components/desktop-nav-links";
 
 export async function Navbar() {
   const user = await getCurrentUser();
@@ -38,32 +39,26 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-orange/20 bg-cream/88 backdrop-blur-xl">
       <nav className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink">
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-midnight text-white shadow-sm">
-            <Sparkles className="h-4 w-4" />
+        <Link href="/" className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight text-ink">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-midnight text-sm font-bold text-white">
+            S
           </span>
           <span>SolveSprint</span>
         </Link>
-        <div className="hidden items-center gap-2 rounded-full border border-orange/20 bg-white/70 p-1 text-sm font-semibold text-slate-700 shadow-sm lg:flex">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="rounded-full px-3 py-2 hover:bg-cream hover:text-ink">
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        <DesktopNavLinks links={links} />
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
-            <ButtonLink href="/logout" variant="secondary" className="px-4 py-2">
+            <ButtonLink href="/logout" variant="secondary" className="min-h-11 px-4 py-2">
               <LogOut className="h-4 w-4" />
               Logout
             </ButtonLink>
           ) : (
             <>
-              <ButtonLink href="/login" variant="ghost" className="px-4 py-2">
+              <ButtonLink href="/login" variant="ghost" className="min-h-11 px-4 py-2">
                 <UserRound className="h-4 w-4" />
                 Login
               </ButtonLink>
-              <ButtonLink href="/student/signup" variant="warm" className="px-4 py-2">
+              <ButtonLink href="/student/signup" variant="warm" className="min-h-11 px-4 py-2">
                 <Plus className="h-4 w-4" />
                 Join
               </ButtonLink>

@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { SubmissionForm } from "@/components/forms/submission-form";
 import { db } from "@/lib/prisma";
 import { requireStudent } from "@/lib/auth";
+import { formatDateTime } from "@/lib/utils";
+import { TeamRole } from "@/lib/db-types";
 
 export default async function SubmitChallengePage({ params }: { params: { slug: string } }) {
   const { student } = await requireStudent();
@@ -13,47 +16,36 @@ export default async function SubmitChallengePage({ params }: { params: { slug: 
     where: {
       studentId: student.id,
       status: "ACCEPTED",
+      role: TeamRole.LEAD,
       team: { challengeId: challenge.id, status: "REGISTERED" }
     },
-    include: {
-      team: {
-        include: {
-          submission: true
-        }
-      }
-    }
+    include: { team: { include: { submission: true } } }
   });
 
   return (
-    <section className="bg-mist py-12 sm:py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-orange/20 bg-gradient-to-br from-white via-cream to-sky/40 p-6 shadow-card sm:p-8">
-          <PageHeader
-            eyebrow="Submission"
-            title={challenge.title}
-            body="Accepted team members can submit or update one solution link before the deadline."
+    <DashboardShell
+      audience="student"
+      title={membership?.team.submission ? `Update ${membership.team.submission.title}` : `Prepare a submission for ${challenge.title}`}
+      body={`One submission is stored for the team. Updates remain available until ${formatDateTime(challenge.submissionDeadline)}.`}
+      actions={<ButtonLink href="/student/my-challenges" variant="secondary">Back to my challenges</ButtonLink>}
+    >
+      <div className="workspace-form">
+        {!membership ? (
+          <EmptyState
+            title="Only the team lead can submit."
+            body="Accepted members can collaborate on the work, while the registered team lead owns the final submission record."
+            actions={<ButtonLink href={`/challenges/${challenge.slug}`} variant="secondary">View challenge</ButtonLink>}
           />
-        </div>
-        <div className="mt-8">
-          {!membership ? (
-            <EmptyState
-              title="Only accepted team members can submit."
-              body="Pending invitees and users who are not on a registered team cannot submit a solution."
-              actions={<ButtonLink href={`/challenges/${challenge.slug}`} variant="secondary">View challenge</ButtonLink>}
-            />
-          ) : challenge.submissionDeadline < new Date() ? (
-            <EmptyState
-              title="The submission deadline has passed."
-              body="Submissions can be updated only before the deadline."
-              actions={<ButtonLink href="/student/my-challenges" variant="secondary">My Challenges</ButtonLink>}
-            />
-          ) : (
-            <Card className="self-start">
-              <SubmissionForm slug={challenge.slug} submission={membership.team.submission} />
-            </Card>
-          )}
-        </div>
+        ) : challenge.submissionDeadline < new Date() ? (
+          <EmptyState
+            title="The submission deadline has passed."
+            body="The stored submission is now locked from this editing workflow."
+            actions={<ButtonLink href="/student/my-challenges" variant="secondary">My challenges</ButtonLink>}
+          />
+        ) : (
+          <Card><SubmissionForm slug={challenge.slug} submission={membership.team.submission} /></Card>
+        )}
       </div>
-    </section>
+    </DashboardShell>
   );
 }

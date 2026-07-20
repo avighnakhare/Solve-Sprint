@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { TeamRegistrationForm } from "@/components/forms/team-registration-form";
 import { db } from "@/lib/prisma";
 import { requireStudent } from "@/lib/auth";
@@ -16,41 +17,37 @@ export default async function RegisterChallengePage({ params }: { params: { slug
   const existingTeam = await userTeamForChallenge(challenge.id, student.id, user.email);
 
   return (
-    <section className="bg-mist py-12 sm:py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-orange/20 bg-gradient-to-br from-white via-cream to-mint/40 p-6 shadow-card sm:p-8">
-          <PageHeader
-            eyebrow="Team registration"
-            title={challenge.title}
-            body="Create a team and invite teammates by name and email. Invites are pending until accepted."
+    <DashboardShell
+      audience="student"
+      title={`Create a team for ${challenge.title}`}
+      body={`Invite teammates by name and email. Accepted members must remain within the ${challenge.minTeamSize}–${challenge.maxTeamSize} student team limit.`}
+      actions={<ButtonLink href={`/challenges/${challenge.slug}`} variant="secondary">Back to brief</ButtonLink>}
+    >
+      <div className="workspace-form">
+        {existingTeam ? (
+          <EmptyState
+            title="You already have a team for this challenge."
+            body="A student may be accepted or pending on only one team for each challenge."
+            actions={<ButtonLink href="/student/my-challenges">Open my challenges</ButtonLink>}
           />
-        </div>
-        <div className="mt-8">
-          {existingTeam ? (
-            <EmptyState
-              title="You are already on a team for this challenge."
-              body="Students can only be accepted or pending on one team per challenge."
-              actions={<ButtonLink href="/student/my-challenges">View My Challenges</ButtonLink>}
+        ) : !isRegistrationOpen(challenge) ? (
+          <EmptyState
+            title="Registration is closed."
+            body="This challenge is no longer accepting new team registrations."
+            actions={<ButtonLink href={`/challenges/${challenge.slug}`} variant="secondary">Back to challenge</ButtonLink>}
+          />
+        ) : (
+          <Card>
+            <TeamRegistrationForm
+              slug={challenge.slug}
+              minTeamSize={challenge.minTeamSize}
+              maxTeamSize={challenge.maxTeamSize}
+              leadName={`${student.firstName} ${student.lastName}`}
+              leadEmail={user.email}
             />
-          ) : !isRegistrationOpen(challenge) ? (
-            <EmptyState
-              title="Registration is closed."
-              body="This challenge is not accepting new team registrations."
-              actions={<ButtonLink href={`/challenges/${challenge.slug}`} variant="secondary">Back to challenge</ButtonLink>}
-            />
-          ) : (
-            <Card className="self-start">
-              <TeamRegistrationForm
-                slug={challenge.slug}
-                minTeamSize={challenge.minTeamSize}
-                maxTeamSize={challenge.maxTeamSize}
-                leadName={`${student.firstName} ${student.lastName}`}
-                leadEmail={user.email}
-              />
-            </Card>
-          )}
-        </div>
+          </Card>
+        )}
       </div>
-    </section>
+    </DashboardShell>
   );
 }

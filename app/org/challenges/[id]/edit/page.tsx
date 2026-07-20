@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
+import { DashboardShell } from "@/components/dashboard-shell";
 import { ChallengeForm } from "@/components/forms/challenge-form";
-import { EmptyState, PageHeader, ButtonLink } from "@/components/ui";
+import { EmptyState, ButtonLink } from "@/components/ui";
 import { requireOrganization } from "@/lib/auth";
 import { db } from "@/lib/prisma";
 
@@ -13,23 +14,21 @@ export default async function EditChallengePage({ params }: { params: { id: stri
   const canEdit = ["DRAFT", "REJECTED", "REQUESTED_EDITS"].includes(challenge.status);
 
   return (
-    <section className="bg-mist py-12 sm:py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-orange/20 bg-gradient-to-br from-white via-cream to-peach/50 p-6 shadow-card sm:p-8">
-          <PageHeader eyebrow="Edit Challenge" title={challenge.title} body="Edits are submitted back to admin review." />
-        </div>
-        <div className="mt-8">
-          {canEdit ? (
-            <ChallengeForm challenge={challenge} />
-          ) : (
-            <EmptyState
-              title="This challenge cannot be edited right now."
-              body="Only draft, rejected, or requested-edit challenges can be changed by organizations."
-              actions={<ButtonLink href={`/org/challenges/${challenge.id}`} variant="secondary">View challenge</ButtonLink>}
-            />
-          )}
-        </div>
-      </div>
-    </section>
+    <DashboardShell
+      audience="organization"
+      title={`Edit ${challenge.title}`}
+      body="Changes return the brief to platform review. Public and active challenges cannot be edited from this workflow."
+      actions={<ButtonLink href={`/org/challenges/${challenge.id}`} variant="secondary">Back to challenge</ButtonLink>}
+    >
+      {canEdit ? (
+        <div className="workspace-form"><ChallengeForm challenge={challenge} /></div>
+      ) : (
+        <EmptyState
+          title="This challenge cannot be edited right now."
+          body="Only draft, rejected, or requested-change challenges can be changed by an organization."
+          actions={<ButtonLink href={`/org/challenges/${challenge.id}`} variant="secondary">View challenge</ButtonLink>}
+        />
+      )}
+    </DashboardShell>
   );
 }
