@@ -5,6 +5,8 @@ dist
 node_modules
 dev.db
 dev.db-journal
+prisma/build.db
+prisma/build.db-journal
 *.log
 .env
 .env.local
