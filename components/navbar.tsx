@@ -39,11 +39,11 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-orange/20 bg-cream/88 backdrop-blur-xl">
       <nav className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight text-ink">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-midnight text-sm font-bold text-white">
-            S
+        <Link href="/" className="site-brand flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight text-ink">
+          <span className="site-brand__mark flex h-9 w-9 items-center justify-center rounded-md bg-midnight text-sm font-bold text-white">
+            <i aria-hidden="true" />
           </span>
-          <span>SolveSprint</span>
+          <span className="site-brand__copy"><strong>SolveSprint</strong><small>Student innovation league</small></span>
         </Link>
         <DesktopNavLinks links={links} />
         <div className="hidden items-center gap-2 lg:flex">

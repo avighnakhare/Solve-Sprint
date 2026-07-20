@@ -15,6 +15,7 @@ export function LegalPage({
     <article className="legal-page">
       <header>
         <div className="legal-page__shell">
+          <span className="legal-page__chapter" aria-hidden="true">SS / LEGAL</span>
           <p>{eyebrow}</p>
           <h1>{title}</h1>
           <span>{intro}</span>

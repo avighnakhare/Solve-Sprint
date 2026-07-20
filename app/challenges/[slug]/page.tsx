@@ -55,9 +55,10 @@ export default async function ChallengeDetailPage({ params }: { params: { slug: 
   return (
     <article className="public-brief">
       <header className="public-brief__header">
+        <span className="public-brief__watermark" aria-hidden="true">BRIEF</span>
         <div className="public-brief__shell public-brief__header-grid">
           <div>
-            <p>{labelFor(challenge.category)} · {publicChallengeLifecycleLabel(lifecycle)}</p>
+            <p><span className="public-brief__status-dot" />{labelFor(challenge.category)} · {publicChallengeLifecycleLabel(lifecycle)}</p>
             <h1>{challenge.title}</h1>
             <span>{challenge.shortSummary}</span>
           </div>

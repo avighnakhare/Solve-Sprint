@@ -92,8 +92,8 @@ export default async function ChallengesPage({
           <ChallengeToolbar resultCount={filtered.length} initialQuery={q} />
           {filtered.length ? (
             <div className="challenge-results-grid">
-              {filtered.map(({ challenge, lifecycle: itemLifecycle }) => (
-                <ChallengeCard key={challenge.id} challenge={challenge} lifecycle={itemLifecycle} />
+              {filtered.map(({ challenge, lifecycle: itemLifecycle }, index) => (
+                <ChallengeCard key={challenge.id} challenge={challenge} lifecycle={itemLifecycle} index={index} />
               ))}
             </div>
           ) : (

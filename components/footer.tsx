@@ -52,6 +52,10 @@ export function Footer() {
           ))}
         </nav>
       </div>
+      <div className="site-footer__bottom">
+        <span>REAL PROBLEMS / STUDENT TEAMS / FINISHED WORK</span>
+        <strong>SS / 2026</strong>
+      </div>
     </footer>
   );
 }

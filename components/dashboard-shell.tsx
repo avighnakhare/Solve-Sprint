@@ -21,6 +21,12 @@ const workspaceNav: Record<WorkspaceAudience, Array<{ href: string; label: strin
   ]
 };
 
+const workspaceMeta: Record<WorkspaceAudience, { label: string; number: string }> = {
+  student: { label: "Student league", number: "01" },
+  organization: { label: "Host studio", number: "02" },
+  admin: { label: "League control", number: "03" }
+};
+
 export function DashboardShell({
   audience,
   title,
@@ -34,12 +40,17 @@ export function DashboardShell({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const meta = workspaceMeta[audience];
+
   return (
     <section className="workspace-page" data-workspace={audience}>
       <header className="workspace-header">
         <Link href="/" className="workspace-brand" aria-label="SolveSprint home">
-          <span aria-hidden="true">S</span>
-          <strong>SolveSprint</strong>
+          <span aria-hidden="true"><i /></span>
+          <span className="workspace-brand__copy">
+            <strong>SolveSprint</strong>
+            <small>{meta.label}</small>
+          </span>
         </Link>
         <nav aria-label={`${audience} workspace navigation`}>
           {workspaceNav[audience].map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
@@ -48,13 +59,17 @@ export function DashboardShell({
       </header>
       <div className="workspace-shell">
         <div className="workspace-heading">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p>{audience === "admin" ? "Platform operations" : `${audience} workspace`}</p>
-            <h1>{title}</h1>
-            {body ? <span>{body}</span> : null}
+          <div className="workspace-heading__index" aria-hidden="true">
+            <span>Workspace</span>
+            <strong>{meta.number}</strong>
           </div>
-          {actions ? <div className="workspace-heading__actions">{actions}</div> : null}
+          <div className="workspace-heading__main">
+            <div>
+              <p>{audience === "admin" ? "Platform operations" : meta.label}</p>
+              <h1>{title}</h1>
+              {body ? <span>{body}</span> : null}
+            </div>
+            {actions ? <div className="workspace-heading__actions">{actions}</div> : null}
           </div>
         </div>
         <div className="workspace-content">{children}</div>

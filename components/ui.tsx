@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "secondary" | "ghost" | "warm" | "danger";
@@ -49,9 +49,9 @@ export function ButtonLink({
   );
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
+export function Card({ children, className, ...props }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
-    <div className={cn("rounded-lg border border-slate-300 bg-white p-6", className)}>
+    <div className={cn("ui-card rounded-lg border border-slate-300 bg-white p-6", className)} {...props}>
       {children}
     </div>
   );
@@ -159,7 +159,8 @@ export function PageHeader({
 
 export function StatCard({ label, value, tone = "blue" }: { label: string; value: string | number; tone?: Tone }) {
   return (
-    <Card className="border-x-0 border-b-0 border-t-slate-400 p-4" data-tone={tone}>
+    <Card className="workspace-stat border-x-0 border-b-0 border-t-slate-400 p-4" data-tone={tone}>
+      <span className="workspace-stat__signal" aria-hidden="true" />
       <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
       <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">{value}</p>
     </Card>

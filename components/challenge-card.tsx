@@ -25,23 +25,31 @@ function safeDate(value: Date) {
 
 export function ChallengeCard({
   challenge,
-  lifecycle
+  lifecycle,
+  index
 }: {
   challenge: ChallengeCardProps;
   lifecycle?: PublicChallengeLifecycle;
+  index?: number;
 }) {
   const publicLifecycle = lifecycle || publicChallengeLifecycle(challenge);
   const href = `/challenges/${challenge.slug}`;
 
   return (
     <article className="challenge-result-card">
-      <div className="challenge-result-card__metadata">
-        <span className="challenge-lifecycle" data-lifecycle={publicLifecycle}>
-          <i aria-hidden="true" />
-          {publicChallengeLifecycleLabel(publicLifecycle)}
-        </span>
-        <span>{labelFor(challenge.organization.organizationType)}</span>
-        <span>{labelFor(challenge.category)}</span>
+      <div className="challenge-result-card__topline">
+        <div className="challenge-result-card__number" aria-hidden="true">
+          <span>Brief</span>
+          <strong>{String((index ?? 0) + 1).padStart(2, "0")}</strong>
+        </div>
+        <div className="challenge-result-card__metadata">
+          <span className="challenge-lifecycle" data-lifecycle={publicLifecycle}>
+            <i aria-hidden="true" />
+            {publicChallengeLifecycleLabel(publicLifecycle)}
+          </span>
+          <span>{labelFor(challenge.organization.organizationType)}</span>
+          <span>{labelFor(challenge.category)}</span>
+        </div>
       </div>
 
       <div className="challenge-result-card__copy">
@@ -69,9 +77,12 @@ export function ChallengeCard({
         </div>
       </dl>
 
-      <Link href={href} className="challenge-result-card__link">
-        View brief <span aria-hidden="true">→</span>
-      </Link>
+      <div className="challenge-result-card__footer">
+        <span>{challenge.teamCount} registered {challenge.teamCount === 1 ? "team" : "teams"}</span>
+        <Link href={href} className="challenge-result-card__link">
+          View brief <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </article>
   );
 }
