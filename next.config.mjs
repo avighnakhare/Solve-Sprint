@@ -19,7 +19,10 @@ export default function getNextConfig(phase) {
   return {
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
     experimental: {
-      serverComponentsExternalPackages: ["@prisma/client", ".prisma/client"]
+      serverComponentsExternalPackages: ["@prisma/client", ".prisma/client"],
+      outputFileTracingExcludes: {
+        "*": ["node_modules/.prisma/client/query_engine-windows.dll.node"]
+      }
     },
     async headers() {
       return [

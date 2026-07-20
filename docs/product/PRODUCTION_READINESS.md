@@ -62,6 +62,7 @@ This is a readiness audit, not a production-ready certification.
 - Migration ledger and launch-blocker classification.
 - Zero-dependency workflow contract tests for admin provisioning, team-lead submission authority, transition rules, award uniqueness, and public lifecycle language.
 - Sites/D1 deployment migrations mirror the two incremental Prisma changes without replaying the existing base schema.
+- The Windows-only Prisma query engine is excluded from the Cloudflare deployment trace; hosted requests use the D1 adapter.
 
 ## Launch checklist
 
