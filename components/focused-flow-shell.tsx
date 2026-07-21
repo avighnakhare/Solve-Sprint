@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteBrand } from "@/components/site-brand";
 
 export function FocusedFlowShell({
   eyebrow,
@@ -15,7 +16,7 @@ export function FocusedFlowShell({
   return (
     <section className="focused-auth-page">
       <header>
-        <Link href="/" aria-label="SolveSprint home"><span aria-hidden="true">S</span><strong>SolveSprint</strong></Link>
+        <Link href="/" aria-label="SolveSprint home"><SiteBrand /></Link>
         <p>Already registered? <Link href="/login">Log in</Link></p>
       </header>
       <main>

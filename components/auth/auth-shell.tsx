@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteBrand } from "@/components/site-brand";
 
 export type AuthImageConfig = {
   expectedPath: string;
@@ -64,8 +65,7 @@ export function AuthShell({
     <section className={["student-auth-page", pageClassName].filter(Boolean).join(" ")}>
       <header className="student-auth-header">
         <Link href="/" className="student-auth-brand" aria-label="SolveSprint home">
-          <span aria-hidden="true">S</span>
-          <strong>SolveSprint</strong>
+          <SiteBrand priority />
         </Link>
         <p>
           {headerPrompt} <Link href={headerLinkHref}>{headerLinkLabel}</Link>

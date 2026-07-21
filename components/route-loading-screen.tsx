@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SiteMark } from "@/components/site-brand";
 
 const successQuotes = [
   {
@@ -110,7 +111,7 @@ export function RouteLoadingScreen() {
         <div className="route-loader__mark" aria-hidden="true">
           <span className="route-loader__orbit route-loader__orbit--outer" />
           <span className="route-loader__orbit route-loader__orbit--inner" />
-          <span className="route-loader__core">S</span>
+          <span className="route-loader__core"><SiteMark priority /></span>
         </div>
 
         <p className="route-loader__label">Preparing the next sprint</p>

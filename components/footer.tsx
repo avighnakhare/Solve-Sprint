@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteBrand } from "@/components/site-brand";
 
 const footerGroups = [
   {
@@ -30,7 +31,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="site-footer__inner">
         <div className="site-footer__brand">
-          <Link href="/">SolveSprint</Link>
+          <Link href="/" aria-label="SolveSprint home"><SiteBrand /></Link>
           <p>
             A youth innovation platform for scoped challenges, team formation,
             submissions, review, and recognition.

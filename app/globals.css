@@ -99,6 +99,21 @@ button {
   color: #101828;
 }
 
+.site-brand {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.site-brand__mark {
+  display: block;
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
 .field-focus:focus {
   border-color: var(--blue);
   outline: 2px solid transparent;
@@ -208,15 +223,17 @@ button {
 
 .route-loader__core {
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
   place-items: center;
   border-radius: 50%;
-  background: #111827;
-  color: #fff;
-  font-size: 1.15rem;
-  font-weight: 850;
-  letter-spacing: -0.04em;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.08);
+}
+
+.route-loader__core .site-brand__mark {
+  width: 44px;
+  height: 44px;
 }
 
 .route-loader__label {
@@ -1113,16 +1130,9 @@ body:has(.workspace-page) > footer {
   color: #fff;
 }
 
-.workspace-brand > span {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  border-radius: 5px;
-  color: var(--color-accent-subtle);
-  font-size: 0.72rem;
-  font-weight: 900;
+.workspace-brand .site-brand__mark {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .workspace-header nav {
@@ -2253,17 +2263,9 @@ body:has(.student-auth-page) > footer {
   letter-spacing: -0.035em;
 }
 
-.student-auth-brand > span {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 7px;
-  background: #111827;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 900;
-  line-height: 1;
+.student-auth-brand .site-brand__mark {
+  width: 2.4rem;
+  height: 2.4rem;
 }
 
 .student-auth-header > p {
@@ -4301,6 +4303,11 @@ body:has(.student-auth-page) > footer {
   letter-spacing: -0.035em;
 }
 
+.site-footer__brand .site-brand__mark {
+  width: 2.8rem;
+  height: 2.8rem;
+}
+
 .site-footer__brand p {
   max-width: 31rem;
   margin: 1rem 0 0;
@@ -4979,16 +4986,9 @@ body:has(.student-auth-page) > footer {
   text-decoration: none;
 }
 
-.focused-auth-page > header > a span {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 5px;
-  background: #111827;
-  color: #fff;
-  font-size: 0.82rem;
-  font-weight: 800;
+.focused-auth-page > header > a .site-brand__mark {
+  width: 2.35rem;
+  height: 2.35rem;
 }
 
 .focused-auth-page > header p {
@@ -5157,37 +5157,8 @@ body {
 }
 
 /* Brand mark and primary navigation */
-.site-brand {
+.site-brand--nav {
   min-width: 205px;
-}
-
-.site-brand__mark,
-.workspace-brand > span {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.site-brand__mark::before,
-.workspace-brand > span::before {
-  position: absolute;
-  z-index: -1;
-  inset: 48% -20% auto;
-  height: 36%;
-  background: var(--league-orange);
-  content: "";
-  transform: rotate(-11deg);
-}
-
-.site-brand__mark i,
-.workspace-brand > span i {
-  display: block;
-  width: 13px;
-  height: 13px;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
-  transform: rotate(-28deg);
 }
 
 .site-brand__copy,
@@ -5738,7 +5709,7 @@ body > header:not(.workspace-header):not(.student-auth-header) {
   background: var(--league-navy);
 }
 
-.workspace-brand > span {
+.workspace-brand .site-brand__mark {
   width: 38px;
   height: 38px;
   border-color: rgba(255, 255, 255, 0.28);
@@ -6195,7 +6166,7 @@ body > header:not(.workspace-header):not(.student-auth-header) {
 }
 
 @media (max-width: 767px) {
-  .site-brand {
+  .site-brand--nav {
     min-width: 0;
   }
 

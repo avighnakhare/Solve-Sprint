@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteBrand } from "@/components/site-brand";
 
 type WorkspaceAudience = "student" | "organization" | "admin";
 
@@ -46,11 +47,7 @@ export function DashboardShell({
     <section className="workspace-page" data-workspace={audience}>
       <header className="workspace-header">
         <Link href="/" className="workspace-brand" aria-label="SolveSprint home">
-          <span aria-hidden="true"><i /></span>
-          <span className="workspace-brand__copy">
-            <strong>SolveSprint</strong>
-            <small>{meta.label}</small>
-          </span>
+          <SiteBrand descriptor={meta.label} copyClassName="workspace-brand__copy" />
         </Link>
         <nav aria-label={`${audience} workspace navigation`}>
           {workspaceNav[audience].map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
