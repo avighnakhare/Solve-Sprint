@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import { closeSync, openSync } from "node:fs";
 import { resolve } from "node:path";
 
-const executable = process.platform === "win32" ? "npx.cmd" : "npx";
 const usesBuildDatabase = !process.env.DATABASE_URL;
 const buildDatabasePath = resolve(process.cwd(), "prisma/build.db");
 const env = {
@@ -14,8 +13,8 @@ if (usesBuildDatabase) {
   closeSync(openSync(buildDatabasePath, "a"));
 }
 
-function run(args) {
-  const result = spawnSync(executable, args, {
+function run(modulePath, args) {
+  const result = spawnSync(process.execPath, [resolve(process.cwd(), modulePath), ...args], {
     cwd: process.cwd(),
     env,
     stdio: "inherit"
@@ -25,6 +24,6 @@ function run(args) {
   if (result.status !== 0) process.exit(result.status || 1);
 }
 
-run(["prisma", "generate"]);
-run(["prisma", "migrate", "deploy"]);
-run(["next", "build"]);
+run("node_modules/prisma/build/index.js", ["generate"]);
+run("node_modules/prisma/build/index.js", ["migrate", "deploy"]);
+run("node_modules/next/dist/bin/next", ["build"]);
