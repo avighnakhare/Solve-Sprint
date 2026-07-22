@@ -12,3 +12,4 @@ prisma/build.db-journal
 .env.local
 .env.*.local
 .wrangler
+*.tsbuildinfo

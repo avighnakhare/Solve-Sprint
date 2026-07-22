@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/utils";
 const founders = [
   { number: "01", name: "Avighna Khare", role: "Software Specialist & Marketer" },
   { number: "02", name: "Kavish Shah", role: "Outreach Specialist" },
-  { number: "03", name: "Siddhanth Gutgutia", role: "Design Specialist" }
+  { number: "03", name: "Siddhant Gutgutia", role: "Design Specialist" }
 ] as const;
 
 const processRows = [

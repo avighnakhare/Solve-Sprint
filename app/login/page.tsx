@@ -35,13 +35,16 @@ export default function LoginPage({ searchParams }: { searchParams: { next?: str
         <LoginForm next={searchParams.next} />
 
         <section className="auth-login-registration" aria-labelledby="auth-login-registration-heading">
-          <h2 id="auth-login-registration-heading">New to SolveSprint?</h2>
+          <h2 id="auth-login-registration-heading">Account portals</h2>
           <div>
             <Link href="/student/signup">
               Join as a student <span aria-hidden="true">→</span>
             </Link>
             <Link href="/organization/signup">
               Host a challenge <span aria-hidden="true">→</span>
+            </Link>
+            <Link href="/admin">
+              Admin login <span aria-hidden="true">→</span>
             </Link>
           </div>
         </section>

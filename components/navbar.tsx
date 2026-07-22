@@ -30,6 +30,7 @@ export async function Navbar() {
         : [
             { href: "/challenges", label: "Challenges" },
             { href: "/leaderboard", label: "Leaderboard" },
+            { href: "/about", label: "About" },
             { href: "/student/signup", label: "For Students" },
             { href: "/organization/signup", label: "For Organizations" }
           ];

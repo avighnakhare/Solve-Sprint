@@ -6,7 +6,8 @@ const footerGroups = [
     title: "Explore",
     links: [
       { href: "/challenges", label: "Challenges" },
-      { href: "/leaderboard", label: "Leaderboard" }
+      { href: "/leaderboard", label: "Leaderboard" },
+      { href: "/about", label: "About" }
     ]
   },
   {
